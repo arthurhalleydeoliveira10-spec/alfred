@@ -198,15 +198,53 @@ if(SS){escolherVoz();SS.onvoiceschanged=escolherVoz}
 function liberarVoz(){if(liberado||!SS||tts)return;liberado=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;SS.speak(u)}catch(e){}}
 document.addEventListener('pointerdown',liberarVoz,{once:true});document.addEventListener('keydown',liberarVoz,{once:true});
 function falarIOS(txt){return new Promise(res=>{try{SS.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='pt-BR';if(vozIOS)u.voice=vozIOS;
-  u.rate=1.02;u.pitch=.9;u.onend=u.onerror=()=>res();SS.speak(u);setTimeout(res,Math.min(60000,txt.length*120+3000))}catch(e){res()}})}
+  u.rate=1.14;u.pitch=1;u.onend=u.onerror=()=>res();SS.speak(u);setTimeout(res,Math.min(60000,txt.length*120+3000))}catch(e){res()}})}
 
-async function falar(txt){if(!vozOn||!SS)return;estado.textContent='FALANDO';falando=true;
-  try{await falarIOS(txt.replace(/\[\[[^\]]*\]\]/g,'').slice(0,1900))}catch(e){}
+/* voz natural: Gemini TTS (voz "Charon", grave e calma). Se falhar ou passar do limite, usa a voz do iPhone. */
+const VOZES_TTS=['gemini-3.8-flash-lite-tts','gemini-3.8-flash-tts','gemini-2.5-flash-preview-tts'];
+let ctxAudio=null, fonteAtual=null, ttsBloqueadoAte=0;
+function liberarAudio(){try{if(!ctxAudio)ctxAudio=new (window.AudioContext||window.webkitAudioContext)();if(ctxAudio.state==='suspended')ctxAudio.resume();
+  const b=ctxAudio.createBuffer(1,1,22050),s=ctxAudio.createBufferSource();s.buffer=b;s.connect(ctxAudio.destination);s.start(0)}catch(e){}}
+document.addEventListener('pointerdown',liberarAudio);document.addEventListener('keydown',liberarAudio);
+function pcmParaWav(b64,taxa){const pcm=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));const buf=new ArrayBuffer(44+pcm.length),v=new DataView(buf);
+  const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+pcm.length,true);w(8,'WAVE');w(12,'fmt ');
+  v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,taxa,true);v.setUint32(28,taxa*2,true);v.setUint16(32,2,true);
+  v.setUint16(34,16,true);w(36,'data');v.setUint32(40,pcm.length,true);new Uint8Array(buf,44).set(pcm);return buf}
+async function gerarAudio(texto){
+  if(Date.now()<ttsBloqueadoAte)throw new Error('limite');
+  const prompt=`Leia em português do Brasil, com voz calma, elegante e natural de mordomo, num ritmo ágil de conversa: ${texto}`;
+  for(const m of [guarda.ler('modelo_voz',''),...VOZES_TTS].filter((x,i,a)=>x&&a.indexOf(x)===i)){
+    const ctl=new AbortController(),rel=setTimeout(()=>ctl.abort(),9000);
+    let r;try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',signal:ctl.signal,
+      headers:{'Content-Type':'application/json','x-goog-api-key':cfg.chave},
+      body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseModalities:['AUDIO'],
+        speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Charon'}}}}})})}catch(e){clearTimeout(rel);continue}
+    clearTimeout(rel);
+    if(r.status===429){ttsBloqueadoAte=Date.now()+60000;continue}
+    if(!r.ok)continue;
+    const j=await r.json();const parte=(j.candidates?.[0]?.content?.parts||[]).find(p=>p.inlineData);if(!parte)continue;
+    const mime=(parte.inlineData.mimeType||'').toLowerCase();guarda.salvar('modelo_voz',m);
+    if(mime.includes('wav'))return Uint8Array.from(atob(parte.inlineData.data),c=>c.charCodeAt(0)).buffer;
+    return pcmParaWav(parte.inlineData.data,+(mime.match(/rate=(\d+)/)||[])[1]||24000);
+  }
+  throw new Error('sem voz');
+}
+function tocar(buf){return new Promise(async(res,rej)=>{try{liberarAudio();const a=await ctxAudio.decodeAudioData(buf.slice(0));
+  const s=ctxAudio.createBufferSource();s.buffer=a;s.connect(ctxAudio.destination);s.onended=()=>res();fonteAtual=s;s.start(0)}catch(e){rej(e)}})}
+function pararVoz(){try{fonteAtual&&fonteAtual.stop()}catch(e){}if(SS)SS.cancel()}
+function partes(t){const fr=t.match(/[^.!?…]+[.!?…]+|\S[^.!?…]*$/g)||[t];if(fr.length<2)return[t];return[fr[0].trim(),fr.slice(1).join(' ').trim()]}
+async function falar(txt){txt=txt.replace(/\[\[[^\]]*\]\]/g,'').trim().slice(0,1500);if(!vozOn||!txt)return;
+  estado.textContent='FALANDO';falando=true;
+  try{
+    if(!cfg.chave||!(window.AudioContext||window.webkitAudioContext))throw new Error('sem');
+    const pedacos=partes(txt);const audios=pedacos.map(p=>gerarAudio(p));   // pede tudo junto: a 1ª frase começa logo
+    for(const a of audios)await tocar(await a);
+  }catch(e){if(SS)await falarIOS(txt)}
   falando=false;if(!ocupado)estado.textContent='À DISPOSIÇÃO'}
 const vozBtn=$('#voz');
 function pintaVoz(){vozBtn.textContent=vozOn?'♪':'⨯';vozBtn.title=vozOn?'Voz ligada':'Voz desligada';vozBtn.classList.toggle('on',vozOn);vozBtn.setAttribute('aria-pressed',vozOn)}
 pintaVoz();
-vozBtn.onclick=()=>{vozOn=!vozOn;guarda.salvar('voz',vozOn);if(!vozOn&&SS)SS.cancel();liberarVoz();pintaVoz()};
+vozBtn.onclick=()=>{vozOn=!vozOn;guarda.salvar('voz',vozOn);if(!vozOn)pararVoz();liberarVoz();pintaVoz()};
 
 /* o que ele sabe a cada pedido */
 function contexto(){
@@ -294,7 +332,7 @@ document.querySelectorAll('#chips button:not(#aj)').forEach(b=>b.onclick=()=>env
 const Rec=window.SpeechRecognition||window.webkitSpeechRecognition, mic=$('#mic');
 let rec=null, ouvindo=false;
 mic.onclick=()=>{
-  liberarVoz(); if(SS)SS.cancel();
+  liberarVoz(); pararVoz();
   if(!Rec){$('#t').focus();mostrarAviso('Toque no microfone do teclado e fale. Depois toque em Enviar.');return}
   if(ouvindo){rec&&rec.stop();return}
   rec=new Rec();rec.lang='pt-BR';rec.interimResults=true;rec.continuous=false;
