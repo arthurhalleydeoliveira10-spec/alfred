@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Alfred</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Alfred">
+<link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" type="image/png" href="icone-192.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#070708">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070708;--card:#111112;--ink:#eeeeec;--mute:#8b8b8b;--line:#262627;--w:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow:hidden;
+display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.serif{font-family:"Cormorant Garamond",Georgia,serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:12px;padding:12px 18px 8px;flex:none}
+.mono{width:36px;height:36px;border:1px solid var(--w);border-radius:50%;display:grid;place-items:center;font-size:21px;flex:none;
+box-shadow:0 0 0 4px var(--bg),0 0 0 5px #333}
+header h1{margin:0;font-size:20px;letter-spacing:.32em;font-weight:600;line-height:1}
+#st{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px;margin-top:4px}
+#st i{width:6px;height:6px;border-radius:50%;background:var(--w);display:inline-block}
+.relogio{margin-left:auto;text-align:right}
+#hr{font-size:28px;font-weight:300;line-height:1;letter-spacing:.02em}
+#dt{font-size:11px;color:var(--mute);margin-top:4px}
+</style>
+<header>
+  <div class="mono serif">A</div>
+  <div><h1 class="serif">ALFRED</h1><div id="st"><i></i><span id="stt">Conectando…</span></div></div>
+  <div class="relogio"><div id="hr">--:--</div><div id="dt"></div></div>
+</header>
+
+<style>
+nav{display:flex;border-bottom:1px solid var(--line);padding:0 12px}
+nav button{flex:1;padding:11px 0;font-size:13px;color:var(--mute);border-bottom:2px solid transparent}
+nav button[aria-selected=true]{color:var(--w);border-color:var(--w)}
+.aba{flex:1;overflow-y:auto;padding:16px 18px;display:none;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+.aba.ativa{display:flex}
+.b{max-width:86%;padding:10px 14px;border:1px solid var(--line);background:var(--card);white-space:pre-wrap;overflow-wrap:anywhere}
+.eu{align-self:flex-end;background:transparent;color:#bdbdbd}
+.al{align-self:flex-start;font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;line-height:1.35;border-left:2px solid var(--w)}
+.vazio{color:var(--mute);text-align:center;margin:auto 0;font-size:14px}
+.item{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.item p{margin:0;flex:1}.item small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.item button{color:var(--mute);font-size:13px;padding:4px 8px;min-height:32px}
+.feito p{color:var(--mute);text-decoration:line-through}
+.dica{color:var(--mute);font-size:13px;margin:0 0 4px}
+</style>
+<style>
+#inicio{align-items:center;justify-content:center;gap:6px;text-align:center;padding-top:6px}
+#inicio canvas{width:min(74vw,320px);height:min(74vw,320px);flex:none}
+.est{display:flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.38em;color:#d8d8d8;font-weight:300}
+.est::before,.est::after{content:"";width:34px;height:1px;background:#555}
+#voce{color:var(--mute);font-size:14px;min-height:20px;max-width:34ch}
+#leg{font-family:"Cormorant Garamond",Georgia,serif;font-size:23px;line-height:1.3;max-width:30ch;min-height:2.6em;color:var(--ink)}
+</style>
+<nav role="tablist">
+  <button role="tab" data-a="inicio" aria-selected="true">Alfred</button>
+  <button role="tab" data-a="conversa" aria-selected="false">Conversa</button>
+  <button role="tab" data-a="notas" aria-selected="false">Notas</button>
+  <button role="tab" data-a="lembretes" aria-selected="false">Lembretes</button>
+  <button role="tab" data-a="memoria" aria-selected="false">Memória</button>
+</nav>
+<main id="inicio" class="aba ativa"><canvas id="cv" width="640" height="640" aria-hidden="true"></canvas>
+  <div class="est" id="estado">À DISPOSIÇÃO</div><div id="voce"></div><div id="leg">Pois não, senhor?</div></main>
+<main id="conversa" class="aba"><div class="b al" id="boas">Pois não, senhor? Escreva ou toque no microfone do teclado para ditar.</div></main>
+<main id="notas" class="aba"><p class="dica">Diga “anota…” na conversa, ou escreva abaixo.</p><div id="ln"></div></main>
+<main id="lembretes" class="aba"><p class="dica">Peça na conversa: “me lembra amanhã às 9 de ligar pro dentista”. Os avisos aparecem quando o app estiver aberto.</p><div id="ll"></div></main>
+<main id="memoria" class="aba"><p class="dica">Coisas que o senhor pediu para ele lembrar (“lembra que…”).</p><div id="lm"></div></main>
+
+<style>
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 18px 4px;flex:none;scrollbar-width:none}
+.chips button{flex:none;border:1px solid var(--line);padding:8px 13px;border-radius:999px;font-size:13px;color:#cfcfcf;min-height:36px}
+form{display:flex;gap:8px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);flex:none}
+form input{flex:1;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:12px 14px;font-size:16px;border-radius:0}
+form input:focus{outline:1px solid var(--w)}
+form{align-items:center}
+#mic{width:52px;height:52px;border-radius:50%;border:1px solid #bbb;flex:none;display:grid;place-items:center;
+box-shadow:0 0 0 5px var(--bg),0 0 0 6px #333}
+#mic svg{width:20px;height:20px}#mic.on{background:var(--w);color:var(--bg)}
+#voz{width:44px;height:44px;flex:none;border:1px solid var(--line);font-size:17px;color:var(--mute)}
+#voz.on{color:var(--w);border-color:#888}
+#env{background:var(--w);color:#000;padding:0 14px;height:44px;font-weight:600}
+#aviso{position:fixed;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 10px);background:var(--w);color:#000;padding:14px 16px;
+display:none;z-index:9;font-weight:500}
+</style>
+<div class="chips" id="chips">
+  <button>Bom dia</button><button>O que eu anotei?</button><button>Meus lembretes</button>
+  <button>Me lembra em 30 minutos de beber água</button><button>Me conta uma curiosidade</button><button id="aj">⚙ Ajustes</button>
+</div>
+<form id="f"><button type="button" id="voz" aria-pressed="true" aria-label="Voz do Alfred">♪</button>
+  <input id="t" placeholder="Fale com o Alfred…" autocomplete="off" enterkeyhint="send">
+  <button type="button" id="mic" aria-label="Falar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  <button id="env">Enviar</button></form>
+<div id="aviso" role="alert"></div>
+<style>
+#cfg{position:fixed;inset:0;background:var(--bg);z-index:8;display:none;flex-direction:column;gap:14px;
+padding:calc(env(safe-area-inset-top) + 28px) 24px 24px;overflow-y:auto}
+#cfg h2{font:600 30px/1.1 "Cormorant Garamond",Georgia,serif;margin:0}
+#cfg p,#cfg li{color:#bdbdbd;margin:0;font-size:15px}#cfg ol{margin:0;padding-left:20px;display:grid;gap:6px}
+#cfg a{color:#fff}
+#cfg input{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:13px;font-size:16px}
+#cfg .bt{background:#fff;color:#000;padding:14px;font-weight:600}
+#cfg .sec{border:1px solid var(--line);color:#ccc;padding:12px}
+</style>
+<section id="cfg">
+  <div class="mono serif">A</div>
+  <h2>Ajustes do Alfred</h2>
+  <p>Para pensar, o Alfred usa o Gemini, do Google, no plano gratuito. Cole aqui a sua chave:</p>
+  <ol><li>Abra <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> e entre com sua conta Google.</li>
+  <li>Toque em <b>Create API key</b> (Criar chave) e copie.</li><li>Cole abaixo e toque em Salvar.</li></ol>
+  <input id="ck" placeholder="Cole a chave do Gemini aqui" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <input id="cn" placeholder="Como ele te chama (ex.: senhor, Arthur)" autocomplete="off">
+  <p style="font-size:13px">A chave fica guardada só neste celular. Não mande para ninguém.</p>
+  <button class="bt" id="cs">Salvar</button>
+  <button class="sec" id="cx">Fechar</button>
+  <button class="sec" id="cz">Apagar tudo deste aparelho (notas, lembretes, memória, conversa)</button>
+</section>
+
+<script>
+{
+/* ================= Alfred independente: cérebro Gemini, dados neste aparelho ================= */
+const $=s=>document.querySelector(s), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const conv=$('#conversa'), stt=$('#stt'), estado=$('#estado');
+let ocupado=false, energia=0.05, tts=null;
+let vozOn=true, falando=false;
+const guarda={ler(k,p){try{const v=localStorage.getItem('alfred_'+k);return v==null?p:JSON.parse(v)}catch(e){return p}},
+  salvar(k,v){try{localStorage.setItem('alfred_'+k,JSON.stringify(v))}catch(e){}}};
+vozOn=guarda.ler('voz',true);
+let notas=guarda.ler('notas',[]), lembretes=guarda.ler('lembretes',[]), memoria=guarda.ler('memoria',[]), historico=guarda.ler('conversa',[]);
+let cfg=guarda.ler('cfg',{chave:'',nome:'senhor'});
+const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const hora=t=>new Date(t).toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+
+/* abas */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('.aba').forEach(a=>a.classList.toggle('ativa',a.id===b.dataset.a));
+});
+
+/* mostrador animado (o mesmo do PC: luneta, ponteiro dos segundos, fios e barras que reagem à voz) */
+const cv=$('#cv'), g=cv.getContext('2d'), N=72, barras=new Array(N).fill(0);
+function desenha(t){
+  const W=640,c=320,e=energia; g.clearRect(0,0,W,W);
+  const gr=g.createRadialGradient(c,c,10,c,c,230);gr.addColorStop(0,`rgba(255,255,255,${.10+.18*e})`);gr.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=gr;g.fillRect(0,0,W,W);
+  for(let k=0;k<60;k++){const a=k/60*Math.PI*2-Math.PI/2,l=k%5?9:20,r=296;
+    g.strokeStyle=k%5?'rgba(255,255,255,.26)':'rgba(255,255,255,.8)';g.lineWidth=k%5?1.5:3;
+    g.beginPath();g.moveTo(c+(r-l)*Math.cos(a),c+(r-l)*Math.sin(a));g.lineTo(c+r*Math.cos(a),c+r*Math.sin(a));g.stroke()}
+  const s=new Date(),seg=s.getSeconds()+s.getMilliseconds()/1000,as=seg/60*Math.PI*2-Math.PI/2,pr=310;
+  g.fillStyle='#fff';g.beginPath();g.moveTo(c+299*Math.cos(as),c+299*Math.sin(as));
+  g.lineTo(c+pr*Math.cos(as)+7*Math.cos(as+1.57),c+pr*Math.sin(as)+7*Math.sin(as+1.57));
+  g.lineTo(c+pr*Math.cos(as)-7*Math.cos(as+1.57),c+pr*Math.sin(as)-7*Math.sin(as+1.57));g.fill();
+  const gi=t/1000;g.lineWidth=3;g.strokeStyle=`rgba(255,255,255,${.4+.4*e})`;
+  for(let i=0;i<2;i++){g.beginPath();g.arc(c,c,268,gi*.35+i*Math.PI,gi*.35+i*Math.PI+1.6);g.stroke()}
+  g.lineWidth=1.5;g.strokeStyle='rgba(255,255,255,.35)';
+  for(let i=0;i<4;i++){g.beginPath();g.arc(c,c,252,-gi*.6+i*Math.PI/2,-gi*.6+i*Math.PI/2+.38);g.stroke()}
+  for(let k=0;k<N;k++){const alvo=e*(.35+.65*Math.abs(Math.sin(t/190+k*.45+k*k*.01))*(.6+.4*Math.sin(t/480+k*.9)));
+    barras[k]+=(alvo-barras[k])*.35;const v=barras[k];if(v<.05)continue;const a=k/N*Math.PI*2-Math.PI/2,r0=212,r1=r0+44*v;
+    g.strokeStyle=`rgba(255,255,255,${.3+.65*v})`;g.lineWidth=2;g.beginPath();g.moveTo(c+r0*Math.cos(a),c+r0*Math.sin(a));g.lineTo(c+r1*Math.cos(a),c+r1*Math.sin(a));g.stroke()}
+  for(let i=0;i<14;i++){g.beginPath();g.strokeStyle=`rgba(255,255,255,${.1+.45*((i*37%14)/14)*(.35+e)})`;g.lineWidth=i%5?1.2:2;
+    const rot=t/(3000+i*400)*(i%2?1:-1);
+    for(let k=0;k<=90;k++){const a=k/90*Math.PI*2,r=150+i*3+(8+40*e)*(Math.sin(a*(2+i%3)+t/700*(i%2?1:-1)+i)*.6+Math.sin(a*(4+i%4)-t/500+i*2)*.3);
+      const x=c+r*Math.cos(a+rot),y=c+r*Math.sin(a+rot);k?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+  g.fillStyle=`rgba(255,255,255,${.45+.55*e})`;g.beginPath();g.arc(c,c,8+10*e,0,7);g.fill();
+  const alvoE=falando?.55+.35*Math.abs(Math.sin(t/110)*Math.sin(t/370)):ocupado?.3+.08*Math.sin(t/150):.06+.03*Math.sin(t/900);
+  energia+=(alvoE-energia)*(alvoE>energia?.3:.1);
+  requestAnimationFrame(desenha);
+}
+requestAnimationFrame(desenha);
+const DIAS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'],MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function relogio(){const d=new Date();$('#hr').textContent=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  $('#dt').textContent=`${DIAS[d.getDay()]}, ${d.getDate()} ${MESES[d.getMonth()]}`}
+relogio();setInterval(relogio,10000);
+const leg=$('#leg'),voce=$('#voce');
+
+
+
+/* conversa na tela */
+function bolha(txt,cl){const d=document.createElement('div');d.className='b '+cl;d.textContent=txt;conv.appendChild(d);conv.scrollTop=1e9;return d}
+function mostrarAviso(txt){leg.textContent=txt;const a=$('#aviso');a.textContent=txt;a.style.display='block';setTimeout(()=>a.style.display='none',9000)}
+
+/* voz: a do Claude quando existe; senão, a voz do próprio iPhone (Web Speech) */
+const SS=window.speechSynthesis||null;let vozIOS=null,liberado=false;
+function escolherVoz(){if(!SS)return;const vs=SS.getVoices().filter(v=>/^pt(-|_)BR/i.test(v.lang));
+  vozIOS=vs.find(v=>/felipe|daniel|thiago|ricardo|male|masc/i.test(v.name))||vs.find(v=>/enhanced|premium|aprimorad/i.test(v.name))||vs[0]||null}
+if(SS){escolherVoz();SS.onvoiceschanged=escolherVoz}
+function liberarVoz(){if(liberado||!SS||tts)return;liberado=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;SS.speak(u)}catch(e){}}
+document.addEventListener('pointerdown',liberarVoz,{once:true});document.addEventListener('keydown',liberarVoz,{once:true});
+function falarIOS(txt){return new Promise(res=>{try{SS.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='pt-BR';if(vozIOS)u.voice=vozIOS;
+  u.rate=1.02;u.pitch=.9;u.onend=u.onerror=()=>res();SS.speak(u);setTimeout(res,Math.min(60000,txt.length*120+3000))}catch(e){res()}})}
+
+async function falar(txt){if(!vozOn||!SS)return;estado.textContent='FALANDO';falando=true;
+  try{await falarIOS(txt.replace(/\[\[[^\]]*\]\]/g,'').slice(0,1900))}catch(e){}
+  falando=false;if(!ocupado)estado.textContent='À DISPOSIÇÃO'}
+const vozBtn=$('#voz');
+function pintaVoz(){vozBtn.textContent=vozOn?'♪':'⨯';vozBtn.title=vozOn?'Voz ligada':'Voz desligada';vozBtn.classList.toggle('on',vozOn);vozBtn.setAttribute('aria-pressed',vozOn)}
+pintaVoz();
+vozBtn.onclick=()=>{vozOn=!vozOn;guarda.salvar('voz',vozOn);if(!vozOn&&SS)SS.cancel();liberarVoz();pintaVoz()};
+
+/* o que ele sabe a cada pedido */
+function contexto(){
+  const agora=new Date(), iso=new Date(agora-agora.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+  return `Agora: ${agora.toLocaleString('pt-BR',{dateStyle:'full',timeStyle:'short'})} (local ${iso}).
+Fatos que ele pediu para você lembrar: ${memoria.map(m=>`[${m.id}] ${m.fato}`).join('; ')||'nenhum'}.
+Notas: ${notas.slice(0,25).map(n=>`[${n.id}] ${n.texto}`).join(' | ')||'nenhuma'}.
+Lembretes pendentes: ${lembretes.filter(l=>!l.feito).map(l=>`[${l.id}] ${l.texto} em ${hora(l.quando)}`).join(' | ')||'nenhum'}.`;
+}
+function instrucoes(){const nome=cfg.nome||'senhor';return `Você é Alfred, o assistente pessoal do usuário (o mesmo Alfred que mora no computador dele, agora no celular). Estilo de mordomo britânico: calmo, educado, discreto, com humor seco e sutil. Fale em português do Brasil e chame o usuário de "${nome}". Suas respostas são faladas em voz alta: 1 a 3 frases curtas, sem listas, sem markdown e sem emojis, a não ser que ele peça detalhes.
+Para agir, escreva no FIM da resposta uma ou mais marcas (elas são executadas e não são lidas em voz alta):
+[[ANOTAR: texto da nota]]
+[[LEMBRETE: AAAA-MM-DDTHH:MM | o que lembrar]]  (calcule a data e hora exatas a partir de "Agora"; se ele não disser a hora, pergunte em vez de criar)
+[[LEMBRAR: fato que ele pediu para guardar]]
+[[APAGAR_NOTA: id]]  [[CANCELAR_LEMBRETE: id]]  [[ESQUECER: id]]
+Só diga que anotou, lembrou ou agendou se colocar a marca. Aqui no celular você não controla o computador (Spotify, WhatsApp, programas): se ele pedir, diga com gentileza que isso fica com o Alfred do PC. Para fatos atuais (notícias, placares, preços), use a pesquisa do Google se ela vier nos resultados; se não tiver certeza, diga que não conseguiu confirmar.`}
+
+function executarMarcas(txt){
+  const feito=[];
+  txt.replace(/\[\[\s*([A-Z_]+)\s*:\s*([^\]]*?)\s*\]\]/g,(_,acao,arg)=>{
+    if(acao==='ANOTAR'&&arg){notas.unshift({id:novoId(),texto:arg.slice(0,500),t:Date.now()});feito.push('nota')}
+    else if(acao==='LEMBRETE'){const [q,...r]=arg.split('|');const t=new Date(q.trim()).getTime();const o=r.join('|').trim();
+      if(t&&o){lembretes.push({id:novoId(),texto:o.slice(0,200),quando:t,feito:false});lembretes.sort((a,b)=>a.quando-b.quando);feito.push('lembrete')}}
+    else if(acao==='LEMBRAR'&&arg){memoria.push({id:novoId(),fato:arg.slice(0,300),t:Date.now()});feito.push('memoria')}
+    else if(acao==='APAGAR_NOTA')notas=notas.filter(n=>n.id!==arg);
+    else if(acao==='CANCELAR_LEMBRETE')lembretes=lembretes.filter(l=>l.id!==arg);
+    else if(acao==='ESQUECER')memoria=memoria.filter(m=>m.id!==arg);
+    return '';
+  });
+  salvarTudo();
+  return txt.replace(/\[\[[^\]]*\]\]/g,'').trim();
+}
+function salvarTudo(){guarda.salvar('notas',notas.slice(0,300));guarda.salvar('lembretes',lembretes.slice(-300));guarda.salvar('memoria',memoria.slice(-200));
+  guarda.salvar('conversa',historico.slice(-60));pintaNotas();pintaLembretes();pintaMemoria()}
+
+/* cérebro: Gemini (tenta os modelos em ordem; usa pesquisa do Google quando disponível) */
+const MODELOS=['gemini-flash-latest','gemini-3.7-flash','gemini-2.5-flash','gemini-flash-lite-latest'];
+async function pensar(txt){
+  const contents=historico.slice(-12).map(h=>({role:h.quem==='eu'?'user':'model',parts:[{text:h.texto}]}));
+  contents.push({role:'user',parts:[{text:`${contexto()}\n\nEle diz: ${txt}`}]});
+  let ultimoErro='';
+  const lista=[guarda.ler('modelo',''),...MODELOS].filter((m,i,a)=>m&&a.indexOf(m)===i);
+  for(const modelo of lista){
+    for(const busca of [true,false]){
+      const corpo={systemInstruction:{parts:[{text:instrucoes()}]},contents,generationConfig:{maxOutputTokens:600}};
+      if(busca)corpo.tools=[{google_search:{}}];
+      let r;
+      try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`,
+        {method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.chave},body:JSON.stringify(corpo)})}
+      catch(e){throw new Error('rede')}
+      if(r.ok){const j=await r.json();const partes=j.candidates?.[0]?.content?.parts||[];
+        const texto=partes.map(p=>p.text||'').join('').trim();guarda.salvar('modelo',modelo);return texto||'Feito.'}
+      const erro=await r.text();ultimoErro=`${r.status}`;
+      if(r.status===400&&/api key|API_KEY/i.test(erro))throw new Error('chave');
+      if(r.status===403)throw new Error('chave');
+      if(r.status===429)throw new Error('limite');
+      if(r.status===404)break;          // modelo não existe mais: tenta o próximo
+      if(!busca)break;                  // sem pesquisa também falhou: próximo modelo
+    }
+  }
+  throw new Error('modelo '+ultimoErro);
+}
+
+async function enviar(txt){
+  txt=String(txt||'').trim(); if(!txt||ocupado)return;
+  if(!cfg.chave){abrirCfg();return}
+  ocupado=true; estado.textContent='PENSANDO'; bolha(txt,'eu'); const w=bolha('…','al'); voce.textContent=txt; leg.textContent='…';
+  let resp;
+  try{resp=executarMarcas(await pensar(txt))||'Feito.'}
+  catch(e){const m=e.message;
+    resp=m==='chave'?'Minha chave do Gemini não funcionou. Toque em Ajustes e cole a chave de novo.':
+      m==='limite'?'Atingi o limite gratuito do Gemini por agora. Tente de novo em um minuto.':
+      m==='rede'?'Estou sem internet no momento, senhor.':'Tive um problema para pensar agora. Tente de novo.';}
+  w.textContent=resp; leg.textContent=resp;
+  historico.push({quem:'eu',texto:txt.slice(0,600),t:Date.now()},{quem:'al',texto:resp.slice(0,1200),t:Date.now()});
+  salvarTudo();
+  ocupado=false; await falar(resp); if(!ocupado)estado.textContent='À DISPOSIÇÃO';
+}
+$('#f').onsubmit=e=>{e.preventDefault();const v=$('#t').value;$('#t').value='';$('#t').blur();enviar(v)};
+document.querySelectorAll('#chips button:not(#aj)').forEach(b=>b.onclick=()=>enviar(b.textContent));
+
+/* microfone de verdade (reconhecimento de voz do iPhone); se não existir, usa o ditado do teclado */
+const Rec=window.SpeechRecognition||window.webkitSpeechRecognition, mic=$('#mic');
+let rec=null, ouvindo=false;
+mic.onclick=()=>{
+  liberarVoz(); if(SS)SS.cancel();
+  if(!Rec){$('#t').focus();mostrarAviso('Toque no microfone do teclado e fale. Depois toque em Enviar.');return}
+  if(ouvindo){rec&&rec.stop();return}
+  rec=new Rec();rec.lang='pt-BR';rec.interimResults=true;rec.continuous=false;
+  let final='';
+  rec.onstart=()=>{ouvindo=true;mic.classList.add('on');estado.textContent='OUVINDO';voce.textContent='';leg.textContent='Pode falar, '+(cfg.nome||'senhor')+'.'};
+  rec.onresult=ev=>{let parcial='';for(const r of ev.results){if(r.isFinal)final=r[0].transcript;else parcial+=r[0].transcript}voce.textContent=final||parcial};
+  rec.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed')mostrarAviso('O iPhone não deixou usar o microfone. Libere em Ajustes do iPhone, ou use o microfone do teclado.')};
+  rec.onend=()=>{ouvindo=false;mic.classList.remove('on');estado.textContent='À DISPOSIÇÃO';const t=(final||voce.textContent).trim();if(t)enviar(t)};
+  try{rec.start()}catch(e){$('#t').focus()}
+};
+
+/* listas */
+function listar(el,itens,render){el.innerHTML=itens.length?itens.map(render).join(''):'<p class="vazio">Nada por aqui ainda.</p>'}
+function pintaNotas(){listar($('#ln'),notas,n=>`<div class="item"><p>${esc(n.texto)}<small>${esc(hora(n.t))}</small></p><button data-n="${esc(n.id)}">Apagar</button></div>`)}
+function pintaLembretes(){listar($('#ll'),lembretes,l=>`<div class="item${l.feito?' feito':''}"><p>${esc(l.texto)}<small>${esc(hora(l.quando))}</small></p><button data-l="${esc(l.id)}">${l.feito?'Apagar':'Cancelar'}</button></div>`)}
+function pintaMemoria(){listar($('#lm'),memoria,m=>`<div class="item"><p>${esc(m.fato)}</p><button data-m="${esc(m.id)}">Esquecer</button></div>`)}
+document.body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.n)notas=notas.filter(x=>x.id!==b.dataset.n);
+  else if(b.dataset.l)lembretes=lembretes.filter(x=>x.id!==b.dataset.l);
+  else if(b.dataset.m)memoria=memoria.filter(x=>x.id!==b.dataset.m);
+  else return;
+  salvarTudo();
+});
+
+/* lembretes: avisam com o app aberto (e ao abrir, os que passaram) */
+function checarLembretes(){const agora=Date.now();let mudou=false;
+  for(const l of lembretes){if(!l.feito&&l.quando<=agora){mostrarAviso('Lembrete: '+l.texto);bolha((cfg.nome||'Senhor')+', '+l.texto+'.','al');
+    falar((cfg.nome||'Senhor')+', '+l.texto+'.');l.feito=true;mudou=true}}
+  if(mudou)salvarTudo()}
+setInterval(checarLembretes,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checarLembretes()});
+
+/* ajustes */
+function abrirCfg(){$('#ck').value=cfg.chave||'';$('#cn').value=cfg.nome||'';$('#cfg').style.display='flex'}
+$('#aj').onclick=abrirCfg;
+$('#cx').onclick=()=>{$('#cfg').style.display='none'};
+$('#cs').onclick=()=>{cfg={chave:$('#ck').value.trim(),nome:$('#cn').value.trim()||'senhor'};guarda.salvar('cfg',cfg);
+  $('#cfg').style.display='none';stt.textContent=cfg.chave?'Pronto':'Falta a chave do Gemini';
+  if(cfg.chave){leg.textContent=`Pronto, ${cfg.nome}. Às suas ordens.`}};
+$('#cz').onclick=()=>{if(!$('#cz').dataset.ok){$('#cz').dataset.ok='1';$('#cz').textContent='Toque de novo para confirmar (não dá para desfazer)';return}
+  notas=[];lembretes=[];memoria=[];historico=[];salvarTudo();conv.querySelectorAll('.b:not(#boas),.dica').forEach(x=>x.remove());
+  $('#cz').dataset.ok='';$('#cz').textContent='Apagado.'};
+
+/* início */
+if(historico.length){const sep=document.createElement('p');sep.className='dica';sep.textContent='Conversas anteriores';conv.insertBefore(sep,$('#boas'));
+  for(const h of historico.slice(-30)){const d=document.createElement('div');d.className='b '+(h.quem==='eu'?'eu':'al');d.textContent=h.texto;conv.insertBefore(d,$('#boas'))}}
+stt.textContent=cfg.chave?'Pronto':'Falta a chave do Gemini';
+pintaNotas();pintaLembretes();pintaMemoria();checarLembretes();
+if(!cfg.chave)setTimeout(abrirCfg,600);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+}
+</script>
+</body>
+</html>
