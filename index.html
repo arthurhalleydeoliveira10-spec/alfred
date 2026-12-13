@@ -212,7 +212,7 @@ function pcmParaWav(b64,taxa){const pcm=Uint8Array.from(atob(b64),c=>c.charCodeA
   v.setUint16(34,16,true);w(36,'data');v.setUint32(40,pcm.length,true);new Uint8Array(buf,44).set(pcm);return buf}
 async function gerarAudio(texto){
   if(Date.now()<ttsBloqueadoAte)throw new Error('limite');
-  const prompt=`Leia em português do Brasil, com voz calma, elegante e natural de mordomo, num ritmo ágil de conversa: ${texto}`;
+  const prompt=texto;  // só o texto: instruções de estilo aqui seriam lidas em voz alta
   for(const m of [guarda.ler('modelo_voz',''),...VOZES_TTS].filter((x,i,a)=>x&&a.indexOf(x)===i)){
     const ctl=new AbortController(),rel=setTimeout(()=>ctl.abort(),9000);
     let r;try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',signal:ctl.signal,
