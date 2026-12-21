@@ -128,7 +128,7 @@ display:none;z-index:9;font-weight:500;box-shadow:0 12px 30px rgba(0,0,0,.5)}
 </style>
 <div class="chips" id="chips">
   <button>Bom dia</button><button>O que eu anotei?</button><button>Meus lembretes</button>
-  <button id="camBtn">📷 O que é isso?</button><button>Cheguei</button><button>Se apresenta</button>
+  <button id="camBtn">📷 O que é isso?</button><button>Se apresenta</button>
   <button>Me lembra em 30 minutos de beber água</button><button>Me conta uma curiosidade</button>
 </div><input type="file" id="foto" accept="image/*" capture="environment" hidden>
 <form id="f"><button type="button" id="voz" aria-pressed="true" aria-label="Voz do Alfred"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="onda" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
@@ -442,13 +442,6 @@ $('#foto').onchange=async()=>{const f=$('#foto').files[0];$('#foto').value='';if
 async function enviar(txt){
   txt=String(txt||'').trim(); if(!txt||ocupado)return;
   $('#f').classList.remove('escrevendo');
-  if(/^(?:oi |opa |fala |e aí |ei )?(?:alfred,? )?(cheguei|t[oô] em casa|estou em casa|voltei|t[oô] de volta|estou de volta)\b/i.test(txt)){
-    calar();const p=lembretes.filter(l=>!l.feito&&new Date(l.quando)>new Date()).sort((a,b)=>new Date(a.quando)-new Date(b.quando))[0];
-    let resp='Bem-vindo de volta, senhor.'+(p?` Seu próximo lembrete: ${p.texto}, ${new Date(p.quando).toLocaleString('pt-BR',{weekday:'long',hour:'2-digit',minute:'2-digit'})}.`:'');
-    if(cfg.pc){pedirAoPC('cheguei').catch(()=>{});resp+=' Já coloquei as suas curtidas no computador.'}
-    respostaLocal(txt,resp,cfg.pc?null:w=>{const a=document.createElement('a');a.href='https://open.spotify.com/collection/tracks';
-      a.target='_blank';a.rel='noopener';a.textContent='▶ Tocar minhas curtidas no Spotify';a.style.cssText='display:block;margin-top:8px;color:#5adc96;font-weight:600';w.appendChild(a)});
-    return}
   if(/\b(se apresenta|se apresente|apresente-se|modo apresentação|quem é você)\b/i.test(txt)){calar();apresentando=performance.now();respostaLocal(txt,APRES(cfg.nome&&cfg.nome!=='senhor'?cfg.nome:'Arthur'));return}
   const noPC=txt.match(/^(?:no|pelo|lá no) (?:pc|computador)[,:]?\s+(.+)/i);
   if(cfg.pc&&(modoApp==='pc'||noPC)){enviarPC(noPC?noPC[1]:txt);return}
