@@ -509,7 +509,7 @@ const MODOS_APP=[['normal','Normal','Toque no microfone, fale, e ele responde','
   ['conversa','Conversa','Mãos livres: ele ouve, responde e volta a ouvir sozinho','var(--azul)'],
   ['silencioso','Silencioso','Responde só por escrito, sem voz','var(--lar)'],
   ['pc','Comandar o PC','Tudo o que o senhor pedir vai para o Alfred do computador, até pelo 4G','#c9a0ff']];
-let modoApp=guarda.ler('modo','conversa')==='silencioso'?'silencioso':(guarda.ler('modo','conversa')==='pc'?'pc':'conversa');   // abre sempre no modo conversa
+let modoApp='conversa';   // abre sempre no modo conversa
 function pintaModo(){if(modoApp==='pc'&&!cfg.pc)modoApp='normal';const m=MODOS_APP.find(x=>x[0]===modoApp)||MODOS_APP[0];$('#modoNome').textContent=m[1];$('#modo i').style.background=m[3];
   $('#menuModo').innerHTML=MODOS_APP.map(x=>`<button role="menuitemradio" aria-checked="${x[0]===modoApp}" data-modo="${x[0]}"><i style="background:${x[3]}"></i><b>${x[1]}</b><small>${x[2]}</small></button>`).join('');
   $('#rodape').textContent=modoApp==='pc'?'Comandando o PC: o que o senhor pedir vai para o computador':modoApp==='conversa'?'Modo conversa: toque no microfone uma vez e converse à vontade':modoApp==='silencioso'?'Modo silencioso: ele responde só por escrito':'Toque no microfone e fale'}
