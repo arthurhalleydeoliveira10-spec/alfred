@@ -445,9 +445,9 @@ async function enviar(txt){
   if(/^(?:oi |opa |fala |e aí |ei )?(?:alfred,? )?(cheguei|t[oô] em casa|estou em casa|voltei|t[oô] de volta|estou de volta)\b/i.test(txt)){
     calar();const p=lembretes.filter(l=>!l.feito&&new Date(l.quando)>new Date()).sort((a,b)=>new Date(a.quando)-new Date(b.quando))[0];
     let resp='Bem-vindo de volta, senhor.'+(p?` Seu próximo lembrete: ${p.texto}, ${new Date(p.quando).toLocaleString('pt-BR',{weekday:'long',hour:'2-digit',minute:'2-digit'})}.`:'');
-    if(cfg.pc){pedirAoPC('cheguei').catch(()=>{});resp+=' Já coloquei Back in Black no computador.'}
-    respostaLocal(txt,resp,cfg.pc?null:w=>{const a=document.createElement('a');a.href='https://open.spotify.com/search/back%20in%20black%20ac%2Fdc';
-      a.target='_blank';a.rel='noopener';a.textContent='▶ Tocar Back in Black no Spotify';a.style.cssText='display:block;margin-top:8px;color:#5adc96;font-weight:600';w.appendChild(a)});
+    if(cfg.pc){pedirAoPC('cheguei').catch(()=>{});resp+=' Já coloquei Should I Stay or Should I Go no computador.'}
+    respostaLocal(txt,resp,cfg.pc?null:w=>{const a=document.createElement('a');a.href='https://open.spotify.com/search/should%20i%20stay%20or%20should%20i%20go%20the%20clash';
+      a.target='_blank';a.rel='noopener';a.textContent='▶ Tocar Should I Stay or Should I Go no Spotify';a.style.cssText='display:block;margin-top:8px;color:#5adc96;font-weight:600';w.appendChild(a)});
     return}
   if(/\b(se apresenta|se apresente|apresente-se|modo apresentação|quem é você)\b/i.test(txt)){calar();apresentando=performance.now();respostaLocal(txt,APRES(cfg.nome&&cfg.nome!=='senhor'?cfg.nome:'Arthur'));return}
   const noPC=txt.match(/^(?:no|pelo|lá no) (?:pc|computador)[,:]?\s+(.+)/i);
