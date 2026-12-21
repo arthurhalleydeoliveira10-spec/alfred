@@ -8,15 +8,22 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Alfred">
 <link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" type="image/png" href="icone-192.png"><link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#070708">
+<meta name="theme-color" content="#050914">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#070708;--card:#111112;--ink:#eeeeec;--mute:#8b8b8b;--line:#262627;--w:#fff}
+:root{color-scheme:dark;--bg:#050914;--card:#0c1221;--card2:#101829;--ink:#eaf0fa;--mute:#8896b0;--apag:#4e5c76;--line:#26324a;--w:#eaf0fa;--azul:#6eafff;--verde:#5adc96;--lar:#ffb248}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow:hidden;
+body{margin:0;color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow:hidden;
+background:radial-gradient(120% 70% at 50% 36%,#12224a 0%,#08112a 38%,#050914 70%) fixed,#050914;
 display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.7;
+background-image:radial-gradient(1px 1px at 12% 18%,#cfe0ff,transparent),radial-gradient(1px 1px at 78% 12%,#9fb6e0,transparent),
+radial-gradient(1px 1px at 34% 62%,#7f93bb,transparent),radial-gradient(1.4px 1.4px at 88% 48%,#e4eeff,transparent),
+radial-gradient(1px 1px at 58% 84%,#8ea3cc,transparent),radial-gradient(1px 1px at 22% 88%,#c8d8f5,transparent),
+radial-gradient(1px 1px at 66% 30%,#5f7299,transparent),radial-gradient(1px 1px at 6% 52%,#9cb0d6,transparent),
+radial-gradient(1.3px 1.3px at 46% 8%,#dbe7ff,transparent),radial-gradient(1px 1px at 94% 76%,#7287ad,transparent);background-size:260px 300px}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .serif{font-family:"Cormorant Garamond",Georgia,serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -24,85 +31,118 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 </head>
 <body>
 <style>
-header{display:flex;align-items:center;gap:12px;padding:12px 18px 8px;flex:none}
-.mono{width:36px;height:36px;border:1px solid var(--w);border-radius:50%;display:grid;place-items:center;font-size:21px;flex:none;
-box-shadow:0 0 0 4px var(--bg),0 0 0 5px #333}
-header h1{margin:0;font-size:20px;letter-spacing:.32em;font-weight:600;line-height:1}
-#st{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px;margin-top:4px}
-#st i{width:6px;height:6px;border-radius:50%;background:var(--w);display:inline-block}
-.relogio{margin-left:auto;text-align:right}
-#hr{font-size:28px;font-weight:300;line-height:1;letter-spacing:.02em}
-#dt{font-size:11px;color:var(--mute);margin-top:4px}
-</style>
-<header>
-  <div class="mono serif">A</div>
-  <div><h1 class="serif">ALFRED</h1><div id="st"><i></i><span id="stt">Conectando…</span></div></div>
-  <div class="relogio"><div id="hr">--:--</div><div id="dt"></div></div>
-</header>
-
-<style>
-nav{display:flex;border-bottom:1px solid var(--line);padding:0 12px}
-nav button{flex:1;padding:11px 0;font-size:13px;color:var(--mute);border-bottom:2px solid transparent}
-nav button[aria-selected=true]{color:var(--w);border-color:var(--w)}
-.aba{flex:1;overflow-y:auto;padding:16px 18px;display:none;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px 4px;flex:none;position:relative;z-index:2}
+.logo{display:flex;align-items:center;gap:9px;font-weight:600;letter-spacing:.34em;font-size:14px}
+.logo svg{width:20px;height:18px}
+.ver{font-size:10px;letter-spacing:.04em;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-weight:500}
+.ico{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;color:var(--mute)}
+.ico svg{width:20px;height:20px}
+#aj{margin-left:auto}
+.linha2{display:flex;align-items:center;justify-content:space-between;padding:2px 16px 0;flex:none;position:relative;z-index:3}
+.relogio{display:flex;align-items:center;gap:10px}
+#hr{font-size:17px;font-weight:600;letter-spacing:.02em}#dt{font-size:12px;color:var(--mute);border-left:1px solid var(--line);padding-left:10px}
+#modo{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600}
+#modo i{width:7px;height:7px;border-radius:50%;background:var(--verde)}
+#menuModo{position:absolute;right:12px;top:44px;width:min(300px,88vw);background:#0e1628;border:1px solid #37466a;border-radius:16px;padding:8px;display:none;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+#menuModo.on{display:block}
+#menuModo button{display:grid;grid-template-columns:14px 1fr;gap:2px 10px;width:100%;text-align:left;padding:10px;border-radius:10px;align-items:center}
+#menuModo button[aria-checked=true]{background:#18243e}
+#menuModo i{width:8px;height:8px;border-radius:50%;grid-row:1 / span 2}
+#menuModo b{font-size:14px}#menuModo small{grid-column:2;color:var(--mute);font-size:12px;line-height:1.35}
+#st{display:none}
+.aba{flex:1;overflow-y:auto;padding:12px 16px;display:none;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
 .aba.ativa{display:flex}
-.b{max-width:86%;padding:10px 14px;border:1px solid var(--line);background:var(--card);white-space:pre-wrap;overflow-wrap:anywhere}
-.eu{align-self:flex-end;background:transparent;color:#bdbdbd}
-.al{align-self:flex-start;font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;line-height:1.35;border-left:2px solid var(--w)}
+.b{max-width:86%;padding:10px 14px;border:1px solid var(--line);background:var(--card);white-space:pre-wrap;overflow-wrap:anywhere;border-radius:16px}
+.eu{align-self:flex-end;background:#16223b;border-color:#2a3a5c;color:#dbe6f8;border-bottom-right-radius:5px}
+.al{align-self:flex-start;font-size:16px;line-height:1.45;border-bottom-left-radius:5px}
 .vazio{color:var(--mute);text-align:center;margin:auto 0;font-size:14px}
-.item{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.item{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px}
 .item p{margin:0;flex:1}.item small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 .item button{color:var(--mute);font-size:13px;padding:4px 8px;min-height:32px}
 .feito p{color:var(--mute);text-decoration:line-through}
 .dica{color:var(--mute);font-size:13px;margin:0 0 4px}
-</style>
-<style>
-#inicio{align-items:center;justify-content:center;gap:6px;text-align:center;padding-top:6px}
-#inicio canvas{width:min(74vw,320px);height:min(74vw,320px);flex:none}
-.est{display:flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.38em;color:#d8d8d8;font-weight:300}
-.est::before,.est::after{content:"";width:34px;height:1px;background:#555}
+.titulo{font-size:18px;font-weight:600;margin:2px 0 0}
+#inicio{align-items:center;gap:4px;text-align:center;padding-top:0}
+#inicio canvas{width:min(86vw,360px);height:min(86vw,360px);flex:none;margin-top:-6px}
+.est{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink);margin-top:-10px}
+.est::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--verde);box-shadow:0 0 10px var(--verde)}
+.est.ouv::before{background:var(--azul);box-shadow:0 0 10px var(--azul)}.est.pen::before{background:#b9a0ff;box-shadow:0 0 10px #b9a0ff}
+.est.fal::before{background:#fff;box-shadow:0 0 10px #fff}.est.err::before{background:var(--lar)}
 #voce{color:var(--mute);font-size:14px;min-height:20px;max-width:34ch}
-#leg{font-family:"Cormorant Garamond",Georgia,serif;font-size:23px;line-height:1.3;max-width:30ch;min-height:2.6em;color:var(--ink)}
+#leg{font-size:17px;line-height:1.4;max-width:32ch;min-height:2.8em;color:var(--ink)}
+.cartoes{display:grid;grid-template-columns:1fr;gap:10px;width:100%;margin-top:6px;text-align:left}
+.cartao{background:rgba(12,18,33,.86);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.cartao h3{margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:8px}
+.cartao h3 svg{width:16px;height:16px}
+.semana{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:12px;gap:2px}
+.semana span{color:var(--mute);font-size:10px}
+.semana b{font-weight:500;display:grid;place-items:center;height:28px;width:28px;margin:2px auto 0;border-radius:50%}
+.semana b.hoje{background:var(--ink);color:#050914;font-weight:700}
+#proxLembrete{border-top:1px solid var(--line);margin-top:10px;padding-top:10px;font-size:13px;color:var(--mute)}
+#proxLembrete strong{color:var(--azul);margin-right:6px}
+#novoLemb{margin-top:8px;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center}
 </style>
-<nav role="tablist">
-  <button role="tab" data-a="inicio" aria-selected="true">Alfred</button>
-  <button role="tab" data-a="conversa" aria-selected="false">Conversa</button>
-  <button role="tab" data-a="notas" aria-selected="false">Notas</button>
-  <button role="tab" data-a="lembretes" aria-selected="false">Lembretes</button>
-  <button role="tab" data-a="memoria" aria-selected="false">Memória</button>
-</nav>
-<main id="inicio" class="aba ativa"><canvas id="cv" width="640" height="640" aria-hidden="true"></canvas>
-  <div class="est" id="estado">À DISPOSIÇÃO</div><div id="voce"></div><div id="leg">Às ordens, senhor.</div></main>
-<main id="conversa" class="aba"><div class="b al" id="boas">Às ordens, senhor. Escreva ou toque no microfone do teclado para ditar.</div></main>
-<main id="notas" class="aba"><p class="dica">Diga “anota…” na conversa, ou escreva abaixo.</p><div id="ln"></div></main>
-<main id="lembretes" class="aba"><p class="dica">Peça na conversa: “me lembra amanhã às 9 de ligar pro dentista”. Os avisos aparecem quando o app estiver aberto.</p><div id="ll"></div></main>
-<main id="memoria" class="aba"><p class="dica">Coisas que o senhor pediu para ele lembrar (“lembra que…”).</p><div id="lm"></div></main>
+<header>
+  <div class="logo"><svg viewBox="0 0 22 20"><path d="M11 0 22 20h-6l-5-9-5 9H0z" fill="currentColor"/></svg>ALFRED <span class="ver">10.0</span></div>
+  <button class="ico" id="aj" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+</header>
+<div class="linha2">
+  <div class="relogio"><div id="hr">--:--</div><div id="dt"></div></div>
+  <button id="modo" aria-haspopup="true"><i></i><span id="modoNome">Normal</span><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5 5 6.5 8 3.5" stroke="currentColor" fill="none" stroke-width="1.5"/></svg></button>
+  <div id="menuModo" role="menu"></div>
+  <div id="st"><span id="stt"></span></div>
+</div>
+<main id="inicio" class="aba ativa"><canvas id="cv" width="720" height="720" aria-hidden="true"></canvas>
+  <div class="est" id="estado">Disponível</div><div id="voce"></div><div id="leg">Às ordens, senhor.</div>
+  <div class="cartoes"><div class="cartao"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="mesAno"></span></h3>
+    <div class="semana" id="semana"></div><div id="proxLembrete">Nada agendado para hoje</div>
+    <button id="novoLemb">＋ Novo lembrete</button></div></div>
+</main>
+<main id="conversa" class="aba"><p class="titulo">Conversa</p><div class="b al" id="boas">Às ordens, senhor. Toque no microfone e fale, ou escreva abaixo.</div></main>
+<main id="notas" class="aba"><p class="titulo">Notas</p><p class="dica">Diga “anota…” na conversa, ou escreva abaixo.</p><div id="ln" style="display:grid;gap:8px"></div></main>
+<main id="lembretes" class="aba"><p class="titulo">Lembretes</p><p class="dica">Peça na conversa: “me lembra amanhã às 9 de ligar pro dentista”. Os avisos aparecem quando o app estiver aberto.</p><div id="ll" style="display:grid;gap:8px"></div></main>
+<main id="memoria" class="aba"><p class="titulo">Memória</p><p class="dica">O que o Alfred sabe sobre o senhor.</p><div id="lm" style="display:grid;gap:8px"></div></main>
 
 <style>
-.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 18px 4px;flex:none;scrollbar-width:none}
-.chips button{flex:none;border:1px solid var(--line);padding:8px 13px;border-radius:999px;font-size:13px;color:#cfcfcf;min-height:36px}
-form{display:flex;gap:8px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);flex:none}
-form input{flex:1;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:12px 14px;font-size:16px;border-radius:0}
-form input:focus{outline:1px solid var(--w)}
-form{align-items:center}
-#mic{width:52px;height:52px;border-radius:50%;border:1px solid #bbb;flex:none;display:grid;place-items:center;
-box-shadow:0 0 0 5px var(--bg),0 0 0 6px #333}
-#mic svg{width:20px;height:20px}#mic.on{background:var(--w);color:var(--bg)}
-#mic.conv{box-shadow:0 0 0 3px rgba(255,255,255,.18),0 0 18px rgba(255,255,255,.25);border-color:var(--w)}
-#voz{width:44px;height:44px;flex:none;border:1px solid var(--line);font-size:17px;color:var(--mute)}
-#voz.on{color:var(--w);border-color:#888}
-#env{background:var(--w);color:#000;padding:0 14px;height:44px;font-weight:600}
-#aviso{position:fixed;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 10px);background:var(--w);color:#000;padding:14px 16px;
-display:none;z-index:9;font-weight:500}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 16px 2px;flex:none;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid var(--line);background:rgba(12,18,33,.7);padding:7px 13px;border-radius:999px;font-size:13px;color:#cfd9ec;min-height:34px}
+form{display:flex;gap:6px;margin:8px 14px 6px;padding:6px 6px 6px 8px;border:1px solid #34425f;background:#0d1322;border-radius:999px;flex:none;align-items:center}
+form input{flex:1;background:transparent;color:var(--ink);border:0;padding:10px 4px;font-size:16px;outline:none}
+form input::placeholder{color:var(--apag)}
+#mic{width:46px;height:46px;border-radius:50%;background:var(--ink);color:#050914;flex:none;display:grid;place-items:center;transition:background .2s,box-shadow .2s}
+#mic svg{width:20px;height:20px}#mic.on{background:var(--azul)}
+#mic.conv{box-shadow:0 0 0 4px rgba(110,175,255,.22),0 0 22px rgba(110,175,255,.55)}
+#voz{width:38px;height:38px;flex:none;border-radius:50%;color:var(--mute);display:grid;place-items:center}
+#voz svg{width:19px;height:19px}#voz.on{color:var(--ink)}
+#env{display:none;width:38px;height:38px;border-radius:50%;background:#1d2a46;color:var(--ink);font-weight:700;flex:none}
+form.escrevendo #env{display:grid;place-items:center}
+.rodape{font-size:11px;color:var(--apag);text-align:center;flex:none;margin-top:-2px}
+nav{display:flex;justify-content:space-around;margin:6px 14px calc(8px + env(safe-area-inset-bottom));padding:6px;border:1px solid var(--line);background:rgba(11,17,31,.92);border-radius:20px;flex:none}
+nav button{width:52px;height:44px;display:grid;place-items:center;border-radius:12px;color:#c3cee3;position:relative}
+nav button svg{width:22px;height:22px}
+nav button[aria-selected=true]{color:var(--azul);background:#16213a}
+nav button[aria-selected=true]::after{content:"";position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:var(--azul)}
+#aviso{position:fixed;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 10px);background:#16223b;border:1px solid #37466a;color:var(--ink);padding:14px 16px;border-radius:16px;
+display:none;z-index:9;font-weight:500;box-shadow:0 12px 30px rgba(0,0,0,.5)}
 </style>
 <div class="chips" id="chips">
   <button>Bom dia</button><button>O que eu anotei?</button><button>Meus lembretes</button>
-  <button>Me lembra em 30 minutos de beber água</button><button>Me conta uma curiosidade</button><button id="aj">⚙ Ajustes</button>
+  <button>Me lembra em 30 minutos de beber água</button><button>Me conta uma curiosidade</button>
 </div>
-<form id="f"><button type="button" id="voz" aria-pressed="true" aria-label="Voz do Alfred">♪</button>
-  <input id="t" placeholder="Fale com o Alfred…" autocomplete="off" enterkeyhint="send">
+<form id="f"><button type="button" id="voz" aria-pressed="true" aria-label="Voz do Alfred"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="onda" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+  <input id="t" placeholder="Pergunte ou dê um comando…" autocomplete="off" enterkeyhint="send">
+  <button id="env" aria-label="Enviar">↑</button>
   <button type="button" id="mic" aria-label="Falar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-  <button id="env">Enviar</button></form>
+</form>
+<div class="rodape" id="rodape">Toque no microfone e fale</div>
+<nav role="tablist">
+  <button role="tab" data-a="inicio" aria-selected="true" aria-label="Alfred"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-25 12 12)"/></svg></button>
+  <button role="tab" data-a="conversa" aria-selected="false" aria-label="Conversa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
+  <button role="tab" data-a="notas" aria-selected="false" aria-label="Notas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/></svg></button>
+  <button role="tab" data-a="lembretes" aria-selected="false" aria-label="Lembretes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></button>
+  <button role="tab" data-a="memoria" aria-selected="false" aria-label="Memória"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></button>
+</nav>
 <div id="aviso" role="alert"></div>
 <style>
 #cfg{position:fixed;inset:0;background:var(--bg);z-index:8;display:none;flex-direction:column;gap:14px;
@@ -149,40 +189,52 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.aba').forEach(a=>a.classList.toggle('ativa',a.id===b.dataset.a));
 });
 
-/* mostrador animado (o mesmo do PC: luneta, ponteiro dos segundos, fios e barras que reagem à voz) */
-const cv=$('#cv'), g=cv.getContext('2d'), N=72, barras=new Array(N).fill(0);
+/* bola de energia 3D (a mesma do PC): partículas numa esfera que gira e ondula, com anéis em órbita */
+const cv=$('#cv'), g=cv.getContext('2d');
+const PTS=[];{const n=620,ga=Math.PI*(3-Math.sqrt(5));for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),a=ga*i;PTS.push([Math.cos(a)*r,y,Math.sin(a)*r,Math.random()*6.28])}}
+const ANEIS=[{inc:1.15,giro:.25,esc:1.5,fase:.4,luz:.55},{inc:-.55,giro:-.18,esc:1.36,fase:2.1,luz:-.4},{inc:.35,giro:.12,esc:1.66,fase:4,luz:.3}];
+const CORES={dis:[[120,185,255],[60,120,230]],ouv:[[140,235,255],[40,190,255]],pen:[[190,160,255],[120,90,255]],fal:[[235,245,255],[110,180,255]],err:[[255,190,120],[255,120,60]],sil:[[110,130,170],[60,80,125]]};
+let corAtual=[[120,185,255],[60,120,230]],ang=0;
+function brilho(x,y,r,c,a){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${c},${a})`);gr.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}
 function desenha(t){
-  const W=640,c=320,e=energia; g.clearRect(0,0,W,W);
-  const gr=g.createRadialGradient(c,c,10,c,c,230);gr.addColorStop(0,`rgba(255,255,255,${.10+.18*e})`);gr.addColorStop(1,'rgba(255,255,255,0)');
-  g.fillStyle=gr;g.fillRect(0,0,W,W);
-  for(let k=0;k<60;k++){const a=k/60*Math.PI*2-Math.PI/2,l=k%5?9:20,r=296;
-    g.strokeStyle=k%5?'rgba(255,255,255,.26)':'rgba(255,255,255,.8)';g.lineWidth=k%5?1.5:3;
-    g.beginPath();g.moveTo(c+(r-l)*Math.cos(a),c+(r-l)*Math.sin(a));g.lineTo(c+r*Math.cos(a),c+r*Math.sin(a));g.stroke()}
-  const s=new Date(),seg=s.getSeconds()+s.getMilliseconds()/1000,as=seg/60*Math.PI*2-Math.PI/2,pr=310;
-  g.fillStyle='#fff';g.beginPath();g.moveTo(c+299*Math.cos(as),c+299*Math.sin(as));
-  g.lineTo(c+pr*Math.cos(as)+7*Math.cos(as+1.57),c+pr*Math.sin(as)+7*Math.sin(as+1.57));
-  g.lineTo(c+pr*Math.cos(as)-7*Math.cos(as+1.57),c+pr*Math.sin(as)-7*Math.sin(as+1.57));g.fill();
-  const gi=t/1000;g.lineWidth=3;g.strokeStyle=`rgba(255,255,255,${.4+.4*e})`;
-  for(let i=0;i<2;i++){g.beginPath();g.arc(c,c,268,gi*.35+i*Math.PI,gi*.35+i*Math.PI+1.6);g.stroke()}
-  g.lineWidth=1.5;g.strokeStyle='rgba(255,255,255,.35)';
-  for(let i=0;i<4;i++){g.beginPath();g.arc(c,c,252,-gi*.6+i*Math.PI/2,-gi*.6+i*Math.PI/2+.38);g.stroke()}
-  for(let k=0;k<N;k++){const alvo=e*(.35+.65*Math.abs(Math.sin(t/190+k*.45+k*k*.01))*(.6+.4*Math.sin(t/480+k*.9)));
-    barras[k]+=(alvo-barras[k])*.35;const v=barras[k];if(v<.05)continue;const a=k/N*Math.PI*2-Math.PI/2,r0=212,r1=r0+44*v;
-    g.strokeStyle=`rgba(255,255,255,${.3+.65*v})`;g.lineWidth=2;g.beginPath();g.moveTo(c+r0*Math.cos(a),c+r0*Math.sin(a));g.lineTo(c+r1*Math.cos(a),c+r1*Math.sin(a));g.stroke()}
-  for(let i=0;i<14;i++){g.beginPath();g.strokeStyle=`rgba(255,255,255,${.1+.45*((i*37%14)/14)*(.35+e)})`;g.lineWidth=i%5?1.2:2;
-    const rot=t/(3000+i*400)*(i%2?1:-1);
-    for(let k=0;k<=90;k++){const a=k/90*Math.PI*2,r=150+i*3+(8+40*e)*(Math.sin(a*(2+i%3)+t/700*(i%2?1:-1)+i)*.6+Math.sin(a*(4+i%4)-t/500+i*2)*.3);
-      const x=c+r*Math.cos(a+rot),y=c+r*Math.sin(a+rot);k?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
-  g.fillStyle=`rgba(255,255,255,${.45+.55*e})`;g.beginPath();g.arc(c,c,8+10*e,0,7);g.fill();
-  const alvoE=falando?.55+.35*Math.abs(Math.sin(t/110)*Math.sin(t/370)):ocupado?.3+.08*Math.sin(t/150):.06+.03*Math.sin(t/900);
+  const W=720,cx=360,cy=360,e=energia,T=t/1000;g.clearRect(0,0,W,W);
+  const alvo=CORES[estado.className.replace('est','').trim()||'dis']||CORES.dis;
+  for(let k=0;k<2;k++)for(let j=0;j<3;j++)corAtual[k][j]+=(alvo[k][j]-corAtual[k][j])*.08;
+  const nu=corAtual[0].map(Math.round).join(','),bo=corAtual[1].map(Math.round).join(',');
+  const R=150*(1+.05*e);
+  ang+=({pen:.9,fal:.45,ouv:.35}[estado.className.replace('est','').trim()]||.18)*.016;
+  const ax=.38+.08*Math.sin(T*.21),cy_=Math.cos(ang),sy=Math.sin(ang),cxx=Math.cos(ax),sx=Math.sin(ax);
+  brilho(cx,cy,R*2.3,bo,.30+.25*e);
+  const anel=(A,frente)=>{const ci=Math.cos(A.inc),si=Math.sin(A.inc),rot=A.fase+T*A.giro,cr=Math.cos(rot),sr=Math.sin(rot),raio=R*A.esc;
+    const P=th=>{let x=Math.cos(th),y=0,z=Math.sin(th);[y,z]=[y*ci-z*si,y*si+z*ci];[x,y]=[x*cr-y*sr,x*sr+y*cr];
+      return[cx+x*raio,cy+(y*cxx-z*sx)*raio,y*sx+z*cxx]};
+    g.strokeStyle=`rgba(${bo},${frente?.55+.25*e:.2+.1*e})`;g.lineWidth=frente?1.6:1.1;g.beginPath();let dentro=false;
+    for(let j=0;j<=96;j++){const p=P(j/96*6.2832);if((p[2]>=0)===frente){dentro?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);dentro=true}else dentro=false}g.stroke();
+    const l=P(T*A.luz+A.fase);if((l[2]>=0)===frente)brilho(l[0],l[1],16+8*e,nu,frente?.95:.4)};
+  ANEIS.forEach(A=>anel(A,false));
+  brilho(cx,cy,R*(.8+.4*e),nu,.65+.3*e);
+  const onda=.05+.16*e,pulso=1+.05*e;
+  for(const [x,y,z,f] of PTS){let d=1+onda*(Math.sin(x*4+T*1.7+f*.3)*Math.cos(y*5-T*1.3)+.5*Math.sin(z*6+T*2.3));d*=pulso;
+    const x1=x*cy_+z*sy,z1=-x*sy+z*cy_,y2=y*cxx-z1*sx,z2=y*sx+z1*cxx,pr=(z2+1)/2;
+    const s=1.6+3.4*pr**1.3+2*e*pr,a=.3+.7*pr**.8;
+    g.fillStyle=`rgba(${pr>.6?nu:bo},${a})`;g.fillRect(cx+x1*R*d-s/2,cy+y2*R*d-s/2,s,s)}
+  ANEIS.forEach(A=>anel(A,true));
+  const alvoE=falando?.55+.35*Math.abs(Math.sin(t/110)*Math.sin(t/370)):ocupado?.3+.08*Math.sin(t/150):ouvindo?.22+.05*Math.sin(t/300):.06+.03*Math.sin(t/900);
   energia+=(alvoE-energia)*(alvoE>energia?.3:.1);
   requestAnimationFrame(desenha);
 }
 requestAnimationFrame(desenha);
 const DIAS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'],MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 function relogio(){const d=new Date();$('#hr').textContent=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-  $('#dt').textContent=`${DIAS[d.getDay()]}, ${d.getDate()} ${MESES[d.getMonth()]}`}
+  $('#dt').textContent=`${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`;pintaSemana()}
+function pintaSemana(){const d=new Date(),seg=new Date(d);seg.setDate(d.getDate()-((d.getDay()+6)%7));
+  $('#mesAno').textContent=d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase());
+  let h='';for(let i=0;i<7;i++){const x=new Date(seg);x.setDate(seg.getDate()+i);h+=`<div><span>${'STQQSSD'[i]}</span><b class="${x.toDateString()===d.toDateString()?'hoje':''}">${x.getDate()}</b></div>`}
+  $('#semana').innerHTML=h;
+  try{const p=lembretes.filter(l=>!l.feito&&new Date(l.quando)>d).sort((a,b)=>new Date(a.quando)-new Date(b.quando))[0];
+    $('#proxLembrete').innerHTML=p?`<strong>${esc(new Date(p.quando).toLocaleString('pt-BR',{weekday:'short',hour:'2-digit',minute:'2-digit'}))}</strong>${esc(p.texto)}`:'Nada agendado para hoje'}catch(e){}}
 relogio();setInterval(relogio,10000);
+new MutationObserver(()=>{const x=estado.textContent;estado.className='est '+(/Ouvindo|Conversando/.test(x)?'ouv':/Pensando/.test(x)?'pen':/Falando/.test(x)?'fal':'')}).observe(estado,{childList:true,characterData:true,subtree:true});
 const leg=$('#leg'),voce=$('#voce');
 
 
@@ -252,16 +304,16 @@ function falarTrecho(txt){txt=String(txt||'').replace(/\[\[[^\]]*\]\]/g,'').repl
   const usarTTS=cfg.chave&&(window.AudioContext||window.webkitAudioContext)&&Date.now()>=ttsBloqueadoAte;
   const audio=usarTTS?gerarAudio(txt).catch(()=>null):Promise.resolve(null);
   fila.push({txt,audio});if(tocandoFila!==falandoId)tocarFila(falandoId)}
-async function tocarFila(id){tocandoFila=id;falando=true;sessao('playback');estado.textContent='FALANDO';
+async function tocarFila(id){tocandoFila=id;falando=true;sessao('playback');estado.textContent='Falando';
   while(fila.length&&id===falandoId&&vozOn){const it=fila.shift();const buf=await it.audio;if(id!==falandoId)break;
     try{if(!buf)throw 0;await tocar(buf)}catch(e){if(SS&&id===falandoId)await falarIOS(it.txt)}}  // só o trecho que falhou vai na voz do iPhone
-  if(tocandoFila===id)tocandoFila=false;if(id===falandoId){falando=false;if(!ocupado)estado.textContent=modoConversa?'CONVERSANDO':'À DISPOSIÇÃO'}
+  if(tocandoFila===id)tocandoFila=false;if(id===falandoId){falando=false;if(!ocupado)estado.textContent=modoConversa?'Conversando · pode falar':'Disponível'}
   if(!fila.length&&fimFala){const f=fimFala;fimFala=null;f()}}
 function falaTerminou(){return new Promise(r=>{if(tocandoFila!==falandoId&&!fila.length)return r();fimFala=r})}
 function calar(){falandoId++;fila.length=0;pararVoz();falando=false;if(fimFala){const f=fimFala;fimFala=null;f()}}
 async function falar(txt){if(!vozOn)return;falarTrecho(txt);await falaTerminou()}
 const vozBtn=$('#voz');
-function pintaVoz(){vozBtn.textContent=vozOn?'♪':'⨯';vozBtn.title=vozOn?'Voz ligada':'Voz desligada';vozBtn.classList.toggle('on',vozOn);vozBtn.setAttribute('aria-pressed',vozOn)}
+function pintaVoz(){const o=vozBtn.querySelector('.onda');if(o)o.style.opacity=vozOn?1:.15;vozBtn.title=vozOn?'Voz ligada':'Voz desligada';vozBtn.classList.toggle('on',vozOn);vozBtn.setAttribute('aria-pressed',vozOn)}
 pintaVoz();
 vozBtn.onclick=()=>{vozOn=!vozOn;guarda.salvar('voz',vozOn);if(!vozOn)calar();liberarVoz();pintaVoz()};
 
@@ -297,7 +349,7 @@ function executarMarcas(txt){
   salvarTudo();
   return txt.replace(/\[\[[^\]]*\]\]/g,'').trim();
 }
-function salvarTudo(){guarda.salvar('notas',notas.slice(0,300));guarda.salvar('lembretes',lembretes.slice(-300));guarda.salvar('memoria',memoria.slice(-200));
+function salvarTudo(){setTimeout(()=>{try{pintaSemana()}catch(e){}},0);guarda.salvar('notas',notas.slice(0,300));guarda.salvar('lembretes',lembretes.slice(-300));guarda.salvar('memoria',memoria.slice(-200));
   guarda.salvar('conversa',historico.slice(-60));pintaNotas();pintaLembretes();pintaMemoria()}
 
 /* cérebro: Gemini em fluxo (a resposta chega aos pedaços e a 1ª frase já vai sendo falada) */
@@ -341,7 +393,8 @@ async function pensar(txt,aoPedaco){
 async function enviar(txt){
   txt=String(txt||'').trim(); if(!txt||ocupado)return;
   if(!cfg.chave){abrirCfg();return}
-  calar(); ocupado=true; estado.textContent='PENSANDO'; bolha(txt,'eu'); const w=bolha('…','al'); voce.textContent=txt; leg.textContent='…';
+  $('#f').classList.remove('escrevendo');
+  calar(); ocupado=true; estado.textContent='Pensando'; bolha(txt,'eu'); const w=bolha('…','al'); voce.textContent=txt; leg.textContent='…';
   let resp, falado=0, mostrado='', primeiraFeita=false;
   const meuId=falandoId;
   const aoPedaco=t=>{mostrado+=t;const limpo=mostrado.replace(/\[\[[^\]]*\]\]/g,'').replace(/\[\[[^\]]*$/,'');w.textContent=limpo;leg.textContent=limpo;
@@ -360,7 +413,8 @@ async function enviar(txt){
   if(meuId===falandoId){const rest=resp.slice(primeiraFeita?Math.min(falado,resp.length):0).trim();
     if(!primeiraFeita||falado===0)falarTrecho(resp);else if(rest)falarTrecho(rest);
     await falaTerminou()}
-  if(!ocupado&&!falando)estado.textContent=modoConversa?'CONVERSANDO':'À DISPOSIÇÃO';
+  if(!ocupado&&!falando)estado.textContent=modoConversa?'Conversando · pode falar':'Disponível';
+  if(modoConversa&&modoApp!=='conversa')encerrarConversa();   // modo normal: uma fala por toque
   if(modoConversa&&meuId===falandoId)setTimeout(ouvirConversa,250);   // conversa corrida: já volta a ouvir
 }
 
@@ -374,7 +428,7 @@ let rec=null, ouvindo=false, vazios=0;
 function pintaMic(){mic.classList.toggle('on',ouvindo);mic.classList.toggle('conv',modoConversa);
   mic.setAttribute('aria-label',modoConversa?'Encerrar conversa':'Conversar por voz')}
 function encerrarConversa(msg){modoConversa=false;vazios=0;try{rec&&rec.abort()}catch(e){}ouvindo=false;pintaMic();
-  if(!ocupado&&!falando)estado.textContent='À DISPOSIÇÃO';if(msg)leg.textContent=msg}
+  if(!ocupado&&!falando)estado.textContent='Disponível';if(msg)leg.textContent=msg}
 function ouvirConversa(){
   if(!modoConversa||ocupado||ouvindo)return;
   if(falando){falaTerminou().then(()=>setTimeout(ouvirConversa,200));return}
@@ -382,7 +436,7 @@ function ouvirConversa(){
   rec=new Rec();rec.lang='pt-BR';rec.interimResults=true;rec.continuous=true;
   let final='',parcial='',silencio=null,nada=null,falou=false;
   const fechar=()=>{try{rec.stop()}catch(e){}};
-  rec.onstart=()=>{ouvindo=true;pintaMic();estado.textContent='OUVINDO';voce.textContent='';leg.textContent='Pode falar, '+(cfg.nome||'senhor')+'.';
+  rec.onstart=()=>{ouvindo=true;pintaMic();estado.textContent='Ouvindo';voce.textContent='';leg.textContent='Pode falar, '+(cfg.nome||'senhor')+'.';
     nada=setTimeout(fechar,9000)};   // 9 s sem ouvir nada: encerra esta escuta
   rec.onresult=ev=>{let f='',p='';for(const r of ev.results){if(r.isFinal)f+=r[0].transcript;else p+=r[0].transcript}
     final=f;parcial=p;voce.textContent=(f+' '+p).trim();falou=true;clearTimeout(nada);
@@ -393,10 +447,28 @@ function ouvirConversa(){
     const t=(final+' '+parcial).trim();
     if(!modoConversa)return;
     if(t){vazios=0;if(/^(tchau|até mais|ate mais|encerrar|chega de conversa|pode parar)\b/i.test(t)){encerrarConversa();enviar(t);return}enviar(t);return}
-    if(++vazios>=3){encerrarConversa('Conversa pausada. Toque no microfone para falar de novo.');return}
+    if(++vazios>=(modoApp==='conversa'?3:1)){encerrarConversa(modoApp==='conversa'?'Conversa pausada. Toque no microfone para falar de novo.':'');return}
     setTimeout(ouvirConversa,150)};
   try{rec.start()}catch(e){encerrarConversa('Toque no microfone para falar.')}
 }
+/* modos: Normal (toca no microfone a cada fala), Conversa (mãos livres), Silencioso (só texto) */
+const MODOS_APP=[['normal','Normal','Toque no microfone, fale, e ele responde','var(--verde)'],
+  ['conversa','Conversa','Mãos livres: ele ouve, responde e volta a ouvir sozinho','var(--azul)'],
+  ['silencioso','Silencioso','Responde só por escrito, sem voz','var(--lar)']];
+let modoApp=guarda.ler('modo','normal');
+function pintaModo(){const m=MODOS_APP.find(x=>x[0]===modoApp)||MODOS_APP[0];$('#modoNome').textContent=m[1];$('#modo i').style.background=m[3];
+  $('#menuModo').innerHTML=MODOS_APP.map(x=>`<button role="menuitemradio" aria-checked="${x[0]===modoApp}" data-modo="${x[0]}"><i style="background:${x[3]}"></i><b>${x[1]}</b><small>${x[2]}</small></button>`).join('');
+  $('#rodape').textContent=modoApp==='conversa'?'Modo conversa: toque no microfone uma vez e converse à vontade':modoApp==='silencioso'?'Modo silencioso: ele responde só por escrito':'Toque no microfone e fale'}
+$('#modo').onclick=e=>{e.stopPropagation();$('#menuModo').classList.toggle('on')};
+$('#menuModo').onclick=e=>{const b=e.target.closest('[data-modo]');if(!b)return;e.stopPropagation();modoApp=b.dataset.modo;guarda.salvar('modo',modoApp);
+  $('#menuModo').classList.remove('on');liberarVoz();liberarAudio();
+  vozOn=modoApp!=='silencioso';guarda.salvar('voz',vozOn);if(!vozOn)calar();pintaVoz();pintaModo();
+  if(modoApp==='conversa'&&Rec&&!modoConversa){modoConversa=true;vazios=0;pintaMic();ouvirConversa()}
+  else if(modoApp!=='conversa'&&modoConversa)encerrarConversa()};
+document.addEventListener('click',()=>$('#menuModo').classList.remove('on'));
+pintaModo();
+$('#novoLemb').onclick=()=>{const i=$('#t');i.value='Me lembra ';i.focus();$('#f').classList.add('escrevendo')};
+$('#t').addEventListener('input',()=>$('#f').classList.toggle('escrevendo',!!$('#t').value.trim()));
 mic.onclick=()=>{
   liberarVoz(); liberarAudio();
   if(!Rec){calar();$('#t').focus();mostrarAviso('Toque no microfone do teclado e fale. Depois toque em Enviar.');return}
