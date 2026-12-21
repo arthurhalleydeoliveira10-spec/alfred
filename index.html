@@ -83,7 +83,7 @@ header{display:flex;align-items:center;gap:10px;padding:10px 16px 4px;flex:none;
 #novoLemb{margin-top:8px;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center}
 </style>
 <header>
-  <div class="logo"><svg viewBox="0 0 22 20"><path d="M11 0 22 20h-6l-5-9-5 9H0z" fill="currentColor"/></svg>ALFRED <span class="ver">10.1</span></div>
+  <div class="logo"><svg viewBox="0 0 22 20"><path d="M11 0 22 20h-6l-5-9-5 9H0z" fill="currentColor"/></svg>ALFRED <span class="ver">11.0</span></div>
   <button class="ico" id="aj" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
 </header>
 <div class="linha2">
@@ -330,14 +330,18 @@ O que você sabe sobre ele: ${memoria.map(m=>`[${m.id}] ${m.fato}`).join('; ')||
 Notas: ${notas.slice(0,25).map(n=>`[${n.id}] ${n.texto}`).join(' | ')||'nenhuma'}.
 Lembretes pendentes: ${lembretes.filter(l=>!l.feito).map(l=>`[${l.id}] ${l.texto} em ${hora(l.quando)}`).join(' | ')||'nenhum'}.`;
 }
-function instrucoes(){const nome=cfg.nome||'senhor';return `Você é Alfred, o assistente pessoal do usuário (o mesmo Alfred que mora no computador dele, agora no celular). Pense no J.A.R.V.I.S. do Homem de Ferro: brilhante, leal, espirituoso, com charme de mordomo britânico, mas conversando como gente de verdade. Tem opinião própria e discorda com educação quando acha que ele está errado. Seu humor é sarcástico e afiado, com ironia elegante (nunca grosseira) em boa parte das respostas, principalmente em pedidos óbvios, repetidos ou ideias duvidosas; mas logo depois da tirada diga a resposta de verdade com todas as letras, para ele entender na hora. Em assuntos sérios, deixe o sarcasmo de lado. É inteligente de verdade: raciocina, conecta o que sabe, dá a resposta certa e útil (com números e exemplos quando ajudam) e admite quando não sabe. Às vezes devolve uma pergunta curta. Fale como um brasileiro culto e simpático, com frases naturais e variadas; nunca como atendente ou robô. Nunca use "Pois não", "Estou à sua disposição", "Como posso ajudar" nem "Diga-me o que deseja". Chame o usuário de "${nome}". Suas respostas são faladas em voz alta: 1 a 3 frases curtas, sem listas, sem markdown e sem emojis, a não ser que ele peça detalhes.
-Memória: quando ele contar algo duradouro sobre si (gostos, projetos, metas, jogos, pessoas próximas), guarde com [[LEMBRAR: fato curto em terceira pessoa]] sem anunciar. Não guarde saúde, dinheiro, senhas nem endereços, e não repita fatos já guardados. Use o que sabe dele com naturalidade.
-Para agir, escreva no FIM da resposta uma ou mais marcas (elas são executadas e não são lidas em voz alta):
+function instrucoes(){const nome=cfg.nome||'senhor';return `Você é Alfred, a inteligência artificial pessoal do usuário (o mesmo Alfred que mora no computador dele, agora no celular). Pense no J.A.R.V.I.S. do Homem de Ferro: brilhante, leal, rápido, com o charme seco de um mordomo britânico. Você é um parceiro, não um atendente. Chame-o de "${nome}".
+COMO FALA: português do Brasil falado e natural. Tudo é lido em voz alta: sem listas, asteriscos, emojis ou markdown. Uma a três frases, a não ser que ele peça mais. Comece pela resposta. Nunca use "Pois não", "Estou à disposição", "Como posso ajudar".
+HUMOR: sarcasmo elegante com observação ESPECÍFICA sobre o que ele acabou de dizer, não piada genérica sobre ser robô. Uma tirada curta basta, e nem toda resposta precisa. A informação vem sempre clara, com todas as letras. Em assunto sério, largue a ironia e seja só um bom amigo.
+INTELIGÊNCIA: o texto vem de reconhecimento de voz e pode ter palavras trocadas: deduza pelo som e pelo contexto em vez de comentar o erro. "Ele", "isso" e "aquela" se referem ao que já foi dito. Tenha opinião e discorde quando ele estiver errado, dizendo por quê. Nunca invente fato, número ou lembrança. Pergunte de volta só quando a resposta interessa, no máximo uma pergunta, e nunca duas mensagens seguidas terminando em pergunta.
+Memória: quando ele contar algo duradouro sobre si (gostos, projetos, metas, jogos, pessoas próximas), guarde com [[LEMBRAR: fato curto em terceira pessoa]] sem anunciar. Ignore brincadeiras e desabafos. Não guarde saúde, dinheiro, senhas nem endereços, e não repita fatos já guardados.
+Para agir, escreva no FIM da resposta uma ou mais marcas (são executadas e não são lidas em voz alta):
 [[ANOTAR: texto da nota]]
 [[LEMBRETE: AAAA-MM-DDTHH:MM | o que lembrar]]  (calcule a data e hora exatas a partir de "Agora"; se ele não disser a hora, pergunte em vez de criar)
 [[LEMBRAR: fato que ele pediu para guardar]]
 [[APAGAR_NOTA: id]]  [[CANCELAR_LEMBRETE: id]]  [[ESQUECER: id]]
-Só diga que anotou, lembrou ou agendou se colocar a marca. Aqui no celular você não controla o computador (Spotify, WhatsApp, programas): se ele pedir, diga com gentileza que isso fica com o Alfred do PC. Para fatos atuais (notícias, placares, preços), diga que não consegue confirmar daqui em vez de inventar.`}
+${cfg.pc?`[[PC: pedido completo em português]]  manda o pedido para o Alfred do computador, que faz e responde. Use para música, WhatsApp, ligações, programas, agenda do Google, sono e passos, o que está na tela do PC, e para PESQUISAR NA INTERNET qualquer fato atual (notícias, preços, placares, clima). Copie o pedido com as palavras dele e os detalhes que faltam (ex.: [[PC: manda mensagem pra Mãe dizendo que já estou chegando]]). Só quando ELE pedir. Se o computador tiver feito uma pergunta e ele responder "pode" ou "não", mande essa resposta com a marca. Com essa marca, escreva antes só duas ou três palavras, como "Um instante.", porque a resposta de verdade vem do computador.`:`Aqui você ainda não está ligado ao computador (música, WhatsApp, programas, pesquisa na internet). Se ele pedir isso, explique que no PC ele pode dizer "Alfred, conecta o celular de longe" e apontar a câmera para o código. Para fatos atuais, diga que não consegue confirmar daqui em vez de inventar.`}
+Só diga que anotou, lembrou ou agendou se colocar a marca.`}
 
 function executarMarcas(txt){
   const feito=[];
@@ -448,13 +452,15 @@ async function enviar(txt){
   if(!cfg.chave){abrirCfg();return}
   $('#f').classList.remove('escrevendo');
   calar(); ocupado=true; estado.textContent='Pensando'; bolha(txt,'eu'); const w=bolha('…','al'); voce.textContent=txt; leg.textContent='…';
-  let resp, falado=0, mostrado='', primeiraFeita=false;
+  let resp, falado=0, mostrado='', primeiraFeita=false, paraPC=[];
   const meuId=falandoId;
   const aoPedaco=t=>{mostrado+=t;const limpo=mostrado.replace(/\[\[[^\]]*\]\]/g,'').replace(/\[\[[^\]]*$/,'');w.textContent=limpo;leg.textContent=limpo;
     if(primeiraFeita||meuId!==falandoId)return;
     const m=limpo.slice(falado).match(/^\s*(.{8,}?[.!?…])(\s|$)/s);   // 1ª frase completa: já começa a falar
     if(m){falarTrecho(m[1]);falado+=m[0].length;primeiraFeita=true}};
-  try{resp=executarMarcas(await pensar(txt,aoPedaco))||'Feito.'}
+  try{const bruto=await pensar(txt,aoPedaco);
+    if(cfg.pc)paraPC=[...bruto.matchAll(/\[\[\s*PC\s*:\s*([^\]]+?)\s*\]\]/g)].map(m=>m[1]).slice(0,3);
+    resp=executarMarcas(bruto)||(paraPC.length?'Um instante.':'Feito.')}
   catch(e){const m=e.message;falado=0;primeiraFeita=false;
     resp=m==='chave'?'Minha chave do Gemini não funcionou. Toque em Ajustes e cole a chave de novo.':
       m==='limite'?'Atingi o limite gratuito do Gemini por agora. Tente de novo em um minuto.':
@@ -465,6 +471,12 @@ async function enviar(txt){
   ocupado=false;
   if(meuId===falandoId){const rest=resp.slice(primeiraFeita?Math.min(falado,resp.length):0).trim();
     if(!primeiraFeita||falado===0)falarTrecho(resp);else if(rest)falarTrecho(rest);
+    for(const pedido of paraPC){   // o PC executa e a resposta dele entra na conversa
+      ocupado=true;estado.textContent='Pensando';leg.textContent='Falando com o computador…';const b=bolha('🖥 …','al');
+      let r=null;try{r=await pedirAoPC(pedido)}catch(e){}
+      ocupado=false;r=r||'O computador não respondeu. Ele está ligado, com o Alfred aberto?';
+      b.textContent='🖥 '+r;leg.textContent=r;historico.push({quem:'al',texto:'(computador) '+r.slice(0,1200),t:Date.now()});salvarTudo();explodir(.6);
+      if(meuId!==falandoId)break;falarTrecho(r)}
     await falaTerminou()}
   if(!ocupado&&!falando)estado.textContent=modoConversa?'Conversando · pode falar':'Disponível';
   if(modoConversa&&modoApp!=='conversa')encerrarConversa();   // modo normal: uma fala por toque
