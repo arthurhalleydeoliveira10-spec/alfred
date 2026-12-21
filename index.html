@@ -83,7 +83,7 @@ header{display:flex;align-items:center;gap:10px;padding:10px 16px 4px;flex:none;
 #novoLemb{margin-top:8px;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center}
 </style>
 <header>
-  <div class="logo"><svg viewBox="0 0 22 20"><path d="M11 0 22 20h-6l-5-9-5 9H0z" fill="currentColor"/></svg>ALFRED <span class="ver">10.0</span></div>
+  <div class="logo"><svg viewBox="0 0 22 20"><path d="M11 0 22 20h-6l-5-9-5 9H0z" fill="currentColor"/></svg>ALFRED <span class="ver">10.1</span></div>
   <button class="ico" id="aj" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
 </header>
 <div class="linha2">
@@ -128,8 +128,9 @@ display:none;z-index:9;font-weight:500;box-shadow:0 12px 30px rgba(0,0,0,.5)}
 </style>
 <div class="chips" id="chips">
   <button>Bom dia</button><button>O que eu anotei?</button><button>Meus lembretes</button>
+  <button id="camBtn">📷 O que é isso?</button><button>Cheguei</button><button>Se apresenta</button>
   <button>Me lembra em 30 minutos de beber água</button><button>Me conta uma curiosidade</button>
-</div>
+</div><input type="file" id="foto" accept="image/*" capture="environment" hidden>
 <form id="f"><button type="button" id="voz" aria-pressed="true" aria-label="Voz do Alfred"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="onda" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
   <input id="t" placeholder="Pergunte ou dê um comando…" autocomplete="off" enterkeyhint="send">
   <button id="env" aria-label="Enviar">↑</button>
@@ -162,6 +163,8 @@ padding:calc(env(safe-area-inset-top) + 28px) 24px 24px;overflow-y:auto}
   <li>Toque em <b>Create API key</b> (Criar chave) e copie.</li><li>Cole abaixo e toque em Salvar.</li></ol>
   <input id="ck" placeholder="Cole a chave do Gemini aqui" autocomplete="off" autocapitalize="off" spellcheck="false">
   <input id="cn" placeholder="Como ele te chama (ex.: senhor, Arthur)" autocomplete="off">
+  <p>Para comandar o PC de longe: no computador, diga “Alfred, conecta o celular de longe” e aponte a câmera para o código. Ou cole o código aqui:</p>
+  <input id="cpc" placeholder="Código do PC (opcional)" autocomplete="off" autocapitalize="off" spellcheck="false">
   <p style="font-size:13px">A chave fica guardada só neste celular. Não mande para ninguém.</p>
   <button class="bt" id="cs">Salvar</button>
   <button class="sec" id="cx">Fechar</button>
@@ -201,7 +204,9 @@ function desenha(t){
   const alvo=CORES[estado.className.replace('est','').trim()||'dis']||CORES.dis;
   for(let k=0;k<2;k++)for(let j=0;j<3;j++)corAtual[k][j]+=(alvo[k][j]-corAtual[k][j])*.08;
   const nu=corAtual[0].map(Math.round).join(','),bo=corAtual[1].map(Math.round).join(',');
-  const R=150*(1+.05*e);
+  let R=150*(1+.05*e),ex=0;
+  if(explosao){const d=(t-explosao.t)/1300;if(d>=1)explosao=null;else ex=explosao.f*Math.sin(Math.PI*d)*Math.sqrt(1-d)}
+  if(apresentando){const d=(t-apresentando)/1000;if(d>32)apresentando=0;else R*=1+.2*Math.min(1,d/2)*Math.min(1,(32-d)/3)}
   ang+=({pen:.9,fal:.45,ouv:.35}[estado.className.replace('est','').trim()]||.18)*.016;
   const ax=.38+.08*Math.sin(T*.21),cy_=Math.cos(ang),sy=Math.sin(ang),cxx=Math.cos(ax),sx=Math.sin(ax);
   brilho(cx,cy,R*2.3,bo,.30+.25*e);
@@ -213,7 +218,7 @@ function desenha(t){
     const l=P(T*A.luz+A.fase);if((l[2]>=0)===frente)brilho(l[0],l[1],16+8*e,nu,frente?.95:.4)};
   ANEIS.forEach(A=>anel(A,false));
   brilho(cx,cy,R*(.8+.4*e),nu,.65+.3*e);
-  const onda=.05+.16*e,pulso=1+.05*e;
+  const onda=.05+.16*e+.25*ex,pulso=(1+.05*e)*(1+.9*ex);
   for(const [x,y,z,f] of PTS){let d=1+onda*(Math.sin(x*4+T*1.7+f*.3)*Math.cos(y*5-T*1.3)+.5*Math.sin(z*6+T*2.3));d*=pulso;
     const x1=x*cy_+z*sy,z1=-x*sy+z*cy_,y2=y*cxx-z1*sx,z2=y*sx+z1*cxx,pr=(z2+1)/2;
     const s=1.6+3.4*pr**1.3+2*e*pr,a=.3+.7*pr**.8;
@@ -390,8 +395,63 @@ async function pensar(txt,aoPedaco){
 }
 
 /* manda a fala: o texto vai aparecendo e a voz começa na 1ª frase, sem esperar o resto */
+/* ===== v10.1: cheguei, apresentação, som de ativação, explosão, câmera e PC de longe ===== */
+let explosao=null,apresentando=0;
+function explodir(f=1){explosao={t:performance.now(),f}}
+function plim(){try{liberarAudio();const c=ctxAudio,t0=c.currentTime;[[880,0,.07],[1320,.07,.11]].forEach(([f,a,d])=>{const o=c.createOscillator(),g2=c.createGain();
+  o.frequency.value=f;g2.gain.setValueAtTime(0,t0+a);g2.gain.linearRampToValueAtTime(.16,t0+a+.01);g2.gain.linearRampToValueAtTime(0,t0+a+d);o.connect(g2).connect(c.destination);o.start(t0+a);o.stop(t0+a+d+.02)})}catch(e){}}
+const APRES=n=>`Permita que eu me apresente. Eu sou o Alfred, o assistente pessoal do senhor ${n}. Eu converso de verdade, lembro do que importa para ele, anoto, aviso na hora certa e enxergo pela câmera o que ele me mostrar. Vivo no computador e aqui no celular, e daqui eu comando o PC mesmo pelo 4G. Muito prazer.`;
+function respostaLocal(txt,resp,acao){bolha(txt,'eu');const w=bolha(resp,'al');voce.textContent=txt;leg.textContent=resp;if(acao)acao(w);
+  historico.push({quem:'eu',texto:txt,t:Date.now()},{quem:'al',texto:resp,t:Date.now()});salvarTudo();explodir();falar(resp)}
+/* PC de longe: canal secreto no ntfy.sh */
+const pcCanal=()=>String(cfg.pc||'').split('.')[0], pcPin=()=>String(cfg.pc||'').split('.').slice(1).join('.');
+let fontePC=null;const esperaPC={};
+function abrirFontePC(){if(fontePC||!cfg.pc)return;try{fontePC=new EventSource(`https://ntfy.sh/${pcCanal()}-r/sse`);
+  fontePC.onmessage=ev=>{try{const d=JSON.parse(JSON.parse(ev.data).message);if(esperaPC[d.id]){esperaPC[d.id](d.resposta);delete esperaPC[d.id]}}catch(e){}};
+  fontePC.onerror=()=>{}}catch(e){}}
+async function pedirAoPC(texto){abrirFontePC();const id=novoId();
+  const r=new Promise(res=>{esperaPC[id]=res;setTimeout(()=>{if(esperaPC[id]){delete esperaPC[id];res(null)}},35000)});
+  await new Promise(x=>setTimeout(x,fontePC&&fontePC.readyState===1?0:900));
+  await fetch(`https://ntfy.sh/${pcCanal()}`,{method:'POST',body:JSON.stringify({id,pin:pcPin(),texto})});
+  return r}
+async function enviarPC(txt){
+  calar();ocupado=true;estado.textContent='Pensando';bolha(txt,'eu');const w=bolha('Mandando para o PC…','al');voce.textContent=txt;leg.textContent='Mandando para o PC…';
+  let resp;try{resp=await pedirAoPC(txt)}catch(e){resp=null}
+  resp=resp||'O PC não respondeu, senhor. Ele está ligado, com o Alfred aberto e com internet?';
+  w.textContent='🖥 '+resp;leg.textContent=resp;ocupado=false;explodir(.6);
+  historico.push({quem:'eu',texto:txt,t:Date.now()},{quem:'al',texto:resp,t:Date.now()});salvarTudo();
+  await falar(resp);if(!ocupado&&!falando)estado.textContent=modoConversa?'Conversando · pode falar':'Disponível';
+  if(modoConversa&&modoApp!=='conversa')encerrarConversa();if(modoConversa)setTimeout(ouvirConversa,250)}
+(function(){const m=location.hash.match(/pc=([\w.-]+)/);if(m){cfg.pc=m[1];guarda.salvar('cfg',cfg);history.replaceState(null,'',location.pathname);
+  setTimeout(()=>{mostrarAviso('PC conectado! Escolha o modo “Comandar o PC” ou diga “no PC, …”.');pintaModo()},600)}})();
+/* câmera: "o que é isso?" */
+$('#camBtn').onclick=()=>{liberarVoz();liberarAudio();$('#foto').click()};
+$('#foto').onchange=async()=>{const f=$('#foto').files[0];$('#foto').value='';if(!f||ocupado)return;if(!cfg.chave){abrirCfg();return}
+  const img=await createImageBitmap(f).catch(()=>null);if(!img)return;const k=Math.min(1,1024/Math.max(img.width,img.height));
+  const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  const b64=c.toDataURL('image/jpeg',.82).split(',')[1];
+  calar();ocupado=true;estado.textContent='Pensando';const eu=bolha('📷 O que é isso?','eu');const w=bolha('Olhando…','al');leg.textContent='Olhando…';
+  let resp='Não consegui analisar a foto agora, senhor.';
+  for(const modelo of MODELOS){try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`,{method:'POST',
+      headers:{'Content-Type':'application/json','x-goog-api-key':cfg.chave},body:JSON.stringify({systemInstruction:{parts:[{text:instrucoes()}]},
+      contents:[{role:'user',parts:[{inline_data:{mime_type:'image/jpeg',data:b64}},{text:'O que é isso na foto? Responda curto, falado, como o Alfred, e diga algo útil ou curioso sobre o que vê.'}]}]})});
+    if(!r.ok)continue;const j=await r.json();const tx=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.thought?'':(p.text||'')).join('').trim();if(tx){resp=executarMarcas(tx)||tx;break}}catch(e){}}
+  w.textContent=resp;leg.textContent=resp;ocupado=false;explodir();historico.push({quem:'eu',texto:'[foto] O que é isso?',t:Date.now()},{quem:'al',texto:resp,t:Date.now()});salvarTudo();
+  await falar(resp);if(!ocupado&&!falando)estado.textContent='Disponível'};
+
 async function enviar(txt){
   txt=String(txt||'').trim(); if(!txt||ocupado)return;
+  $('#f').classList.remove('escrevendo');
+  if(/^(?:oi |opa |fala |e aí |ei )?(?:alfred,? )?(cheguei|t[oô] em casa|estou em casa|voltei|t[oô] de volta|estou de volta)\b/i.test(txt)){
+    calar();const p=lembretes.filter(l=>!l.feito&&new Date(l.quando)>new Date()).sort((a,b)=>new Date(a.quando)-new Date(b.quando))[0];
+    let resp='Bem-vindo de volta, senhor.'+(p?` Seu próximo lembrete: ${p.texto}, ${new Date(p.quando).toLocaleString('pt-BR',{weekday:'long',hour:'2-digit',minute:'2-digit'})}.`:'');
+    if(cfg.pc){pedirAoPC('cheguei').catch(()=>{});resp+=' Já coloquei Back in Black no computador.'}
+    respostaLocal(txt,resp,cfg.pc?null:w=>{const a=document.createElement('a');a.href='https://open.spotify.com/search/back%20in%20black%20ac%2Fdc';
+      a.target='_blank';a.rel='noopener';a.textContent='▶ Tocar Back in Black no Spotify';a.style.cssText='display:block;margin-top:8px;color:#5adc96;font-weight:600';w.appendChild(a)});
+    return}
+  if(/\b(se apresenta|se apresente|apresente-se|modo apresentação|quem é você)\b/i.test(txt)){calar();apresentando=performance.now();respostaLocal(txt,APRES(cfg.nome&&cfg.nome!=='senhor'?cfg.nome:'Arthur'));return}
+  const noPC=txt.match(/^(?:no|pelo|lá no) (?:pc|computador)[,:]?\s+(.+)/i);
+  if(cfg.pc&&(modoApp==='pc'||noPC)){enviarPC(noPC?noPC[1]:txt);return}
   if(!cfg.chave){abrirCfg();return}
   $('#f').classList.remove('escrevendo');
   calar(); ocupado=true; estado.textContent='Pensando'; bolha(txt,'eu'); const w=bolha('…','al'); voce.textContent=txt; leg.textContent='…';
@@ -406,7 +466,7 @@ async function enviar(txt){
     resp=m==='chave'?'Minha chave do Gemini não funcionou. Toque em Ajustes e cole a chave de novo.':
       m==='limite'?'Atingi o limite gratuito do Gemini por agora. Tente de novo em um minuto.':
       m==='rede'?'Estou sem internet no momento, senhor.':'Tive um problema para pensar agora. Tente de novo.';}
-  w.textContent=resp; leg.textContent=resp;
+  w.textContent=resp; leg.textContent=resp; explodir(.5);
   historico.push({quem:'eu',texto:txt.slice(0,600),t:Date.now()},{quem:'al',texto:resp.slice(0,1200),t:Date.now()});
   salvarTudo();
   ocupado=false;
@@ -419,7 +479,7 @@ async function enviar(txt){
 }
 
 $('#f').onsubmit=e=>{e.preventDefault();const v=$('#t').value;$('#t').value='';$('#t').blur();enviar(v)};
-document.querySelectorAll('#chips button:not(#aj)').forEach(b=>b.onclick=()=>enviar(b.textContent));
+document.querySelectorAll('#chips button:not(#aj):not(#camBtn)').forEach(b=>b.onclick=()=>enviar(b.textContent));
 
 /* microfone: toque UMA vez e converse à vontade. Ele ouve, responde e volta a ouvir sozinho.
    Toque de novo para encerrar. Se ele estiver falando, tocar interrompe e já passa a ouvir você. */
@@ -436,7 +496,7 @@ function ouvirConversa(){
   rec=new Rec();rec.lang='pt-BR';rec.interimResults=true;rec.continuous=true;
   let final='',parcial='',silencio=null,nada=null,falou=false;
   const fechar=()=>{try{rec.stop()}catch(e){}};
-  rec.onstart=()=>{ouvindo=true;pintaMic();estado.textContent='Ouvindo';voce.textContent='';leg.textContent='Pode falar, '+(cfg.nome||'senhor')+'.';
+  rec.onstart=()=>{ouvindo=true;pintaMic();plim();estado.textContent='Ouvindo';voce.textContent='';leg.textContent='Pode falar, '+(cfg.nome||'senhor')+'.';
     nada=setTimeout(fechar,9000)};   // 9 s sem ouvir nada: encerra esta escuta
   rec.onresult=ev=>{let f='',p='';for(const r of ev.results){if(r.isFinal)f+=r[0].transcript;else p+=r[0].transcript}
     final=f;parcial=p;voce.textContent=(f+' '+p).trim();falou=true;clearTimeout(nada);
@@ -454,13 +514,16 @@ function ouvirConversa(){
 /* modos: Normal (toca no microfone a cada fala), Conversa (mãos livres), Silencioso (só texto) */
 const MODOS_APP=[['normal','Normal','Toque no microfone, fale, e ele responde','var(--verde)'],
   ['conversa','Conversa','Mãos livres: ele ouve, responde e volta a ouvir sozinho','var(--azul)'],
-  ['silencioso','Silencioso','Responde só por escrito, sem voz','var(--lar)']];
+  ['silencioso','Silencioso','Responde só por escrito, sem voz','var(--lar)'],
+  ['pc','Comandar o PC','Tudo o que o senhor pedir vai para o Alfred do computador, até pelo 4G','#c9a0ff']];
 let modoApp=guarda.ler('modo','normal');
-function pintaModo(){const m=MODOS_APP.find(x=>x[0]===modoApp)||MODOS_APP[0];$('#modoNome').textContent=m[1];$('#modo i').style.background=m[3];
+function pintaModo(){if(modoApp==='pc'&&!cfg.pc)modoApp='normal';const m=MODOS_APP.find(x=>x[0]===modoApp)||MODOS_APP[0];$('#modoNome').textContent=m[1];$('#modo i').style.background=m[3];
   $('#menuModo').innerHTML=MODOS_APP.map(x=>`<button role="menuitemradio" aria-checked="${x[0]===modoApp}" data-modo="${x[0]}"><i style="background:${x[3]}"></i><b>${x[1]}</b><small>${x[2]}</small></button>`).join('');
-  $('#rodape').textContent=modoApp==='conversa'?'Modo conversa: toque no microfone uma vez e converse à vontade':modoApp==='silencioso'?'Modo silencioso: ele responde só por escrito':'Toque no microfone e fale'}
+  $('#rodape').textContent=modoApp==='pc'?'Comandando o PC: o que o senhor pedir vai para o computador':modoApp==='conversa'?'Modo conversa: toque no microfone uma vez e converse à vontade':modoApp==='silencioso'?'Modo silencioso: ele responde só por escrito':'Toque no microfone e fale'}
 $('#modo').onclick=e=>{e.stopPropagation();$('#menuModo').classList.toggle('on')};
-$('#menuModo').onclick=e=>{const b=e.target.closest('[data-modo]');if(!b)return;e.stopPropagation();modoApp=b.dataset.modo;guarda.salvar('modo',modoApp);
+$('#menuModo').onclick=e=>{const b=e.target.closest('[data-modo]');if(!b)return;e.stopPropagation();
+  if(b.dataset.modo==='pc'&&!cfg.pc){$('#menuModo').classList.remove('on');mostrarAviso('Primeiro ligue o PC: no computador, diga “Alfred, conecta o celular de longe” e aponte a câmera para o código.');return}
+  modoApp=b.dataset.modo;guarda.salvar('modo',modoApp);
   $('#menuModo').classList.remove('on');liberarVoz();liberarAudio();
   vozOn=modoApp!=='silencioso';guarda.salvar('voz',vozOn);if(!vozOn)calar();pintaVoz();pintaModo();
   if(modoApp==='conversa'&&Rec&&!modoConversa){modoConversa=true;vazios=0;pintaMic();ouvirConversa()}
@@ -498,10 +561,10 @@ function checarLembretes(){const agora=Date.now();let mudou=false;
 setInterval(checarLembretes,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checarLembretes()});
 
 /* ajustes */
-function abrirCfg(){$('#ck').value=cfg.chave||'';$('#cn').value=cfg.nome||'';$('#cfg').style.display='flex'}
+function abrirCfg(){$('#ck').value=cfg.chave||'';$('#cn').value=cfg.nome||'';$('#cpc').value=cfg.pc||'';$('#cfg').style.display='flex'}
 $('#aj').onclick=abrirCfg;
 $('#cx').onclick=()=>{$('#cfg').style.display='none'};
-$('#cs').onclick=()=>{cfg={chave:$('#ck').value.trim(),nome:$('#cn').value.trim()||'senhor'};guarda.salvar('cfg',cfg);
+$('#cs').onclick=()=>{cfg={chave:$('#ck').value.trim(),nome:$('#cn').value.trim()||'senhor',pc:$('#cpc').value.trim()};pintaModo();guarda.salvar('cfg',cfg);
   $('#cfg').style.display='none';stt.textContent=cfg.chave?'Pronto':'Falta a chave do Gemini';
   if(cfg.chave){leg.textContent=`Pronto, ${cfg.nome}. Às suas ordens.`}};
 $('#cz').onclick=()=>{if(!$('#cz').dataset.ok){$('#cz').dataset.ok='1';$('#cz').textContent='Toque de novo para confirmar (não dá para desfazer)';return}
