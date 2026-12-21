@@ -9,126 +9,121 @@
 <meta name="apple-mobile-web-app-title" content="Alfred">
 <link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" type="image/png" href="icone-192.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#050914">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#050914;--card:#0c1221;--card2:#101829;--ink:#eaf0fa;--mute:#8896b0;--apag:#4e5c76;--line:#26324a;--w:#eaf0fa;--azul:#6eafff;--verde:#5adc96;--lar:#ffb248}
+@font-face{font-family:Encode;src:url(encode.woff2) format("woff2");font-weight:100 900;font-stretch:75% 125%;font-display:swap}
+:root{color-scheme:dark;--bg:#03050C;--card:rgba(16,28,68,.62);--ink:#E4F2FF;--mute:#9DB0CF;--apag:#8094B6;--line:rgba(154,231,255,.2);--azul:#9AE7FF;--a:#5B8CFF;--verde:#5FE3B4;--lar:#FF9A5C}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow:hidden;
-background:radial-gradient(120% 70% at 50% 36%,#12224a 0%,#08112a 38%,#050914 70%) fixed,#050914;
-display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.7;
-background-image:radial-gradient(1px 1px at 12% 18%,#cfe0ff,transparent),radial-gradient(1px 1px at 78% 12%,#9fb6e0,transparent),
-radial-gradient(1px 1px at 34% 62%,#7f93bb,transparent),radial-gradient(1.4px 1.4px at 88% 48%,#e4eeff,transparent),
-radial-gradient(1px 1px at 58% 84%,#8ea3cc,transparent),radial-gradient(1px 1px at 22% 88%,#c8d8f5,transparent),
-radial-gradient(1px 1px at 66% 30%,#5f7299,transparent),radial-gradient(1px 1px at 6% 52%,#9cb0d6,transparent),
-radial-gradient(1.3px 1.3px at 46% 8%,#dbe7ff,transparent),radial-gradient(1px 1px at 94% 76%,#7287ad,transparent);background-size:260px 300px}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-.serif{font-family:"Cormorant Garamond",Georgia,serif}
+body{margin:0;color:var(--ink);font:16px/1.5 Encode,system-ui,-apple-system,sans-serif;overflow:hidden;background:radial-gradient(130% 70% at 50% 38%,#0A1230,#03050C 66%);
+display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#sala,#maos,#espelho{position:fixed;pointer-events:none}
+#sala,#maos{inset:0;width:100vw;height:100vh;height:100lvh}
+#sala{mix-blend-mode:screen;transition:opacity .4s}body.lendo #sala{opacity:.3}
+#maos{z-index:6}#espelho{transform:scaleX(-1);filter:saturate(.55) brightness(.52) contrast(1.08)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--azul);outline-offset:2px;border-radius:10px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-header{display:flex;align-items:center;gap:10px;padding:10px 16px 4px;flex:none;position:relative;z-index:2}
-.logo{display:flex;align-items:center;gap:9px;font-weight:600;letter-spacing:.34em;font-size:14px}
-.logo svg{width:20px;height:18px}
-.ver{font-size:10px;letter-spacing:.04em;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-weight:500}
-.ico{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;color:var(--mute)}
-.ico svg{width:20px;height:20px}
-#aj{margin-left:auto}
-.linha2{display:flex;align-items:center;justify-content:space-between;padding:2px 16px 0;flex:none;position:relative;z-index:3}
-.relogio{display:flex;align-items:center;gap:10px}
-#hr{font-size:17px;font-weight:600;letter-spacing:.02em}#dt{font-size:12px;color:var(--mute);border-left:1px solid var(--line);padding-left:10px}
-#modo{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600}
-#modo i{width:7px;height:7px;border-radius:50%;background:var(--verde)}
-#menuModo{position:absolute;right:12px;top:44px;width:min(300px,88vw);background:#0e1628;border:1px solid #37466a;border-radius:16px;padding:8px;display:none;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 18px 0;flex:none;position:relative;z-index:4;text-shadow:0 1px 8px #000}
+.relogio{display:flex;align-items:center;gap:12px}
+#hr{font-size:38px;line-height:1.1;font-weight:250;font-stretch:125%;letter-spacing:-.02em;font-variant-numeric:tabular-nums}#dt{font-size:13px;line-height:1.3;color:var(--mute);max-width:8em}
+.topo{display:flex;align-items:center}
+.ico{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--mute)}.ico svg{width:23px;height:23px}
+#modo{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;font-size:15px;font-weight:600}
+#modo i{width:8px;height:8px;border-radius:50%;box-shadow:0 0 10px currentColor}
+#menuModo{position:absolute;right:12px;top:56px;width:min(310px,90vw);background:linear-gradient(150deg,#14235a,#080e24 75%);border-radius:6px 26px 6px 26px;padding:10px;display:none;box-shadow:inset 0 1px rgba(228,242,255,.35),0 24px 60px #000}
 #menuModo.on{display:block}
-#menuModo button{display:grid;grid-template-columns:14px 1fr;gap:2px 10px;width:100%;text-align:left;padding:10px;border-radius:10px;align-items:center}
-#menuModo button[aria-checked=true]{background:#18243e}
+#menuModo button{display:grid;grid-template-columns:14px 1fr;gap:2px 10px;width:100%;text-align:left;padding:11px;border-radius:10px;align-items:center}
+#menuModo button[aria-checked=true]{background:rgba(91,140,255,.28)}
 #menuModo i{width:8px;height:8px;border-radius:50%;grid-row:1 / span 2}
-#menuModo b{font-size:14px}#menuModo small{grid-column:2;color:var(--mute);font-size:12px;line-height:1.35}
+#menuModo b{font-size:15px;font-weight:600}#menuModo small{grid-column:2;color:var(--mute);font-size:13px;line-height:1.35}
 #st{display:none}
-.aba{flex:1;overflow-y:auto;padding:12px 16px;display:none;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+.aba{flex:1;overflow-y:auto;padding:12px 18px;display:none;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch;position:relative;z-index:2}
 .aba.ativa{display:flex}
-.b{max-width:86%;padding:10px 14px;border:1px solid var(--line);background:var(--card);white-space:pre-wrap;overflow-wrap:anywhere;border-radius:16px}
-.eu{align-self:flex-end;background:#16223b;border-color:#2a3a5c;color:#dbe6f8;border-bottom-right-radius:5px}
-.al{align-self:flex-start;font-size:16px;line-height:1.45;border-bottom-left-radius:5px}
-.vazio{color:var(--mute);text-align:center;margin:auto 0;font-size:14px}
-.item{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px}
-.item p{margin:0;flex:1}.item small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
-.item button{color:var(--mute);font-size:13px;padding:4px 8px;min-height:32px}
+.b{max-width:86%;padding:11px 15px;background:var(--card);white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text;border-radius:4px 20px 20px 20px;box-shadow:inset 0 1px rgba(228,242,255,.2)}
+.eu{align-self:flex-end;background:rgba(91,140,255,.34);border-radius:20px 20px 4px 20px}
+.al{align-self:flex-start;line-height:1.45}
+.vazio{color:var(--mute);text-align:center;margin:24px 0;font-size:15px}
+.item{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line)}
+.item p{margin:0;flex:1}.item small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.item button{color:var(--azul);font-size:14px;padding:4px 8px;min-height:40px}
 .feito p{color:var(--mute);text-decoration:line-through}
-.dica{color:var(--mute);font-size:13px;margin:0 0 4px}
-.titulo{font-size:18px;font-weight:600;margin:2px 0 0}
-#inicio{align-items:center;gap:4px;text-align:center;padding-top:0}
-#inicio canvas{width:min(86vw,360px);height:min(86vw,360px);flex:none;margin-top:-6px}
-.est{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink);margin-top:-44px}
-.est::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--verde);box-shadow:0 0 10px var(--verde)}
-.est.ouv::before{background:var(--azul);box-shadow:0 0 10px var(--azul)}.est.pen::before{background:#b9a0ff;box-shadow:0 0 10px #b9a0ff}
-.est.fal::before{background:#fff;box-shadow:0 0 10px #fff}.est.err::before{background:var(--lar)}
-#voce{color:var(--mute);font-size:14px;min-height:20px;max-width:34ch}
-#leg{font-size:17px;line-height:1.4;max-width:32ch;min-height:2.8em;color:var(--ink)}
-.cartoes{display:grid;grid-template-columns:1fr;gap:10px;width:100%;margin-top:6px;text-align:left}
-.cartao{background:rgba(12,18,33,.86);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
-.cartao h3{margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:8px}
-.cartao h3 svg{width:16px;height:16px}
-.semana{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:12px;gap:2px}
-.semana span{color:var(--mute);font-size:10px}
-.semana b{font-weight:500;display:grid;place-items:center;height:28px;width:28px;margin:2px auto 0;border-radius:50%}
-.semana b.hoje{background:var(--ink);color:#050914;font-weight:700}
-#proxLembrete{border-top:1px solid var(--line);margin-top:10px;padding-top:10px;font-size:13px;color:var(--mute)}
-#proxLembrete strong{color:var(--azul);margin-right:6px}
-#novoLemb{margin-top:8px;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center}
+.dica{color:var(--mute);font-size:14px;margin:0 0 4px}
+.titulo{font-size:27px;font-weight:300;font-stretch:122%;margin:2px 0 0}
+#inicio{text-align:center;padding-top:0;gap:6px;overflow:hidden}
+#bola{flex:1 1 auto;min-height:150px;touch-action:none}
+.est{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:var(--mute)}
+.est::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--verde);box-shadow:0 0 10px var(--verde)}
+.est.ouv::before{background:var(--azul);box-shadow:0 0 10px var(--azul)}.est.pen::before{background:#C79BFF;box-shadow:0 0 10px #C79BFF}.est.fal::before{background:#FFDFA0;box-shadow:0 0 10px #FFDFA0}.est.err::before{background:var(--lar)}
+#voce{color:var(--mute);font-size:14px;max-height:2.9em;overflow:hidden}
+#leg{font-size:20px;line-height:1.35;font-weight:450;min-height:2.7em;max-height:7.2em;overflow-y:auto;text-wrap:balance;text-shadow:0 2px 14px #03050C,0 0 4px #03050C;scrollbar-width:none}
+#proxLembrete{font-size:14px;color:var(--mute);padding:4px 0}#proxLembrete strong{color:var(--azul);margin-right:6px;font-weight:600}
+#novoLemb{font-size:14px;font-weight:600;color:var(--azul);min-height:44px}
+#cam{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 62px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;z-index:7;font-size:14px;padding:2px 6px 2px 16px;border-radius:26px;background:rgba(3,5,12,.76);white-space:nowrap}
+#cam button{min-height:44px;padding:0 12px;color:var(--azul);border-radius:22px}
+.luz{width:9px;height:9px;border-radius:50%;background:#FF4D5E;box-shadow:0 0 12px #FF4D5E}
+#gesto{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 122px);transform:translateX(-50%);z-index:7;font-size:15px;text-align:center;padding:9px 18px;border-radius:22px;background:rgba(3,5,12,.76);width:max-content;max-width:86vw}
+.cursor{position:fixed;left:0;top:0;width:0;height:0;z-index:30;pointer-events:none}
+.cursor::before{content:"";position:absolute;width:54px;height:54px;margin:-27px;border:2px solid var(--azul);border-radius:50%;transform:scale(var(--p,1));box-shadow:0 0 16px var(--a),inset 0 0 12px var(--a)}
+.cursor i{position:absolute;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff}
+.cursor.fecha::before{background:rgba(154,231,255,.4);border-color:#fff}
+.perto{color:#fff!important;background-color:rgba(154,231,255,.2)}
 </style>
+<video id="espelho" playsinline muted hidden></video>
+<canvas id="sala" aria-hidden="true"></canvas><canvas id="maos" hidden></canvas>
 <header>
-  <div class="logo"><svg viewBox="0 0 22 20"><path d="M11 0 22 20h-6l-5-9-5 9H0z" fill="currentColor"/></svg>ALFRED <span class="ver">11.0</span></div>
-  <button class="ico" id="aj" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
-</header>
-<div class="linha2">
   <div class="relogio"><div id="hr">--:--</div><div id="dt"></div></div>
-  <button id="modo" aria-haspopup="true"><i></i><span id="modoNome">Normal</span><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5 5 6.5 8 3.5" stroke="currentColor" fill="none" stroke-width="1.5"/></svg></button>
-  <div id="menuModo" role="menu"></div>
-  <div id="st"><span id="stt"></span></div>
-</div>
-<main id="inicio" class="aba ativa"><canvas id="cv" width="720" height="720" aria-hidden="true"></canvas>
-  <div class="est" id="estado">Disponível</div><div id="voce"></div><div id="leg">Às ordens, senhor.</div>
-  <div class="cartoes"><div class="cartao"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="mesAno"></span></h3>
-    <div class="semana" id="semana"></div><div id="proxLembrete">Nada agendado para hoje</div>
-    <button id="novoLemb">＋ Novo lembrete</button></div></div>
+  <div class="topo"><button id="modo" aria-haspopup="true"><i></i><span id="modoNome">Normal</span></button>
+  <button class="ico" id="aj" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div>
+  <div id="menuModo" role="menu"></div><div id="st"><span id="stt"></span></div>
+</header>
+<div id="cam" hidden><span class="luz"></span><span id="camTxt">Câmera ligada</span><button id="camFoto">O que é isso?</button><button id="camSai">Desligar</button></div>
+<div id="gesto" hidden></div><div class="cursor" id="c0" hidden><i></i></div><div class="cursor" id="c1" hidden><i></i></div>
+<main id="inicio" class="aba ativa"><div id="bola"></div>
+  <div class="est" id="estado">Disponível</div><div id="voce"></div><div id="leg">Às ordens, senhor.</div><div id="proxLembrete"></div>
 </main>
 <main id="conversa" class="aba"><p class="titulo">Conversa</p><div class="b al" id="boas">Às ordens, senhor. Toque no microfone e fale, ou escreva abaixo.</div></main>
 <main id="notas" class="aba"><p class="titulo">Notas</p><p class="dica">Diga “anota…” na conversa, ou escreva abaixo.</p><div id="ln" style="display:grid;gap:8px"></div></main>
-<main id="lembretes" class="aba"><p class="titulo">Lembretes</p><p class="dica">Peça na conversa: “me lembra amanhã às 9 de ligar pro dentista”. Os avisos aparecem quando o app estiver aberto.</p><div id="ll" style="display:grid;gap:8px"></div></main>
+<main id="lembretes" class="aba"><p class="titulo">Lembretes</p><p class="dica">Peça na conversa: “me lembra amanhã às 9 de ligar pro dentista”. Os avisos aparecem quando o app estiver aberto.</p><button id="novoLemb">Novo lembrete</button><div id="ll" style="display:grid;gap:8px"></div></main>
 <main id="memoria" class="aba"><p class="titulo">Memória</p><p class="dica">O que o Alfred sabe sobre o senhor.</p><div id="lm" style="display:grid;gap:8px"></div></main>
 
 <style>
-.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 16px 2px;flex:none;scrollbar-width:none}
+.chips{display:flex;gap:4px;overflow-x:auto;padding:0 14px;flex:none;scrollbar-width:none;position:relative;z-index:2}
 .chips::-webkit-scrollbar{display:none}
-.chips button{flex:none;border:1px solid var(--line);background:rgba(12,18,33,.7);padding:7px 13px;border-radius:999px;font-size:13px;color:#cfd9ec;min-height:34px}
-form{display:flex;gap:6px;margin:8px 14px 6px;padding:6px 6px 6px 8px;border:1px solid #34425f;background:#0d1322;border-radius:999px;flex:none;align-items:center}
-form input{flex:1;background:transparent;color:var(--ink);border:0;padding:10px 4px;font-size:16px;outline:none}
-form input::placeholder{color:var(--apag)}
-#mic{width:46px;height:46px;border-radius:50%;background:var(--ink);color:#050914;flex:none;display:grid;place-items:center;transition:background .2s,box-shadow .2s}
-#mic svg{width:20px;height:20px}#mic.on{background:var(--azul)}
-#mic.conv{box-shadow:0 0 0 4px rgba(110,175,255,.22),0 0 22px rgba(110,175,255,.55)}
-#voz{width:38px;height:38px;flex:none;border-radius:50%;color:var(--mute);display:grid;place-items:center}
-#voz svg{width:19px;height:19px}#voz.on{color:var(--ink)}
-#env{display:none;width:38px;height:38px;border-radius:50%;background:#1d2a46;color:var(--ink);font-weight:700;flex:none}
+.chips button{flex:none;padding:0 12px;border-radius:22px;font-size:14px;color:var(--azul);min-height:44px}
+form{display:flex;gap:4px;margin:0 16px 4px;padding:4px 4px 4px 2px;border-bottom:1px solid rgba(154,231,255,.4);flex:none;align-items:center;position:relative;z-index:2}
+form input{flex:1;background:transparent;color:var(--ink);border:0;padding:10px 4px;font:inherit;font-size:16px;outline:none;-webkit-user-select:text;user-select:text}
+form input::placeholder{color:var(--mute)}
+#mic{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff,#9AE7FF 60%,#5B8CFF);color:#050914;flex:none;display:grid;place-items:center;box-shadow:0 0 22px rgba(91,140,255,.55);transition:transform .2s,box-shadow .2s}
+#mic svg{width:23px;height:23px}#mic.on{transform:scale(1.08);box-shadow:0 0 0 5px rgba(154,231,255,.28),0 0 34px #5B8CFF}#mic.conv{box-shadow:0 0 0 4px rgba(154,231,255,.25),0 0 28px #5B8CFF}
+#voz{width:44px;height:44px;flex:none;border-radius:50%;color:var(--mute);display:grid;place-items:center}
+#voz svg{width:21px;height:21px}#voz.on{color:var(--ink)}
+#env{display:none;width:44px;height:44px;border-radius:50%;background:rgba(91,140,255,.4);font-weight:700;flex:none}
 form.escrevendo #env{display:grid;place-items:center}
-.rodape{font-size:11px;color:var(--apag);text-align:center;flex:none;margin-top:-2px}
-nav{display:flex;justify-content:space-around;margin:6px 14px calc(8px + env(safe-area-inset-bottom));padding:6px;border:1px solid var(--line);background:rgba(11,17,31,.92);border-radius:20px;flex:none}
-nav button{width:52px;height:44px;display:grid;place-items:center;border-radius:12px;color:#c3cee3;position:relative}
-nav button svg{width:22px;height:22px}
-nav button[aria-selected=true]{color:var(--azul);background:#16213a}
-nav button[aria-selected=true]::after{content:"";position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:var(--azul)}
-#aviso{position:fixed;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 10px);background:#16223b;border:1px solid #37466a;color:var(--ink);padding:14px 16px;border-radius:16px;
+.rodape{font-size:13px;color:var(--mute);text-align:center;flex:none;padding:2px 16px 0;position:relative;z-index:2}
+/* a mesma barra de botões em arco do PC */
+nav{display:flex;justify-content:center;gap:2px;padding:12px 6px calc(4px + env(safe-area-inset-bottom));flex:none;perspective:700px;position:relative;z-index:3}
+nav button{width:58px;height:74px;position:relative;transform-style:preserve-3d;transform:translateY(calc(var(--d)*var(--d)*-1.4px)) rotateY(calc(var(--d)*-7deg));color:var(--ink)}
+nav .disco{position:absolute;left:6px;top:0;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;transform-style:preserve-3d;transition:transform .25s cubic-bezier(.2,1.4,.4,1)}
+nav .disco::before,nav .disco::after{content:"";position:absolute;border-radius:50%}
+nav .disco::before{inset:-9px;background:radial-gradient(circle,rgba(70,110,230,.75),rgba(12,24,64,.92) 49%,rgba(91,140,255,.28) 51%,transparent 70%);transform:translateZ(-9px)}
+nav .disco::after{inset:0;background:linear-gradient(160deg,rgba(228,242,255,.3),rgba(91,140,255,.06) 50%);box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -1px 3px rgba(154,231,255,.4)}
+nav svg{width:22px;height:22px;transform:translateZ(10px)}
+nav span.n{position:absolute;left:-6px;right:-6px;bottom:4px;font-size:12px;color:var(--mute);white-space:nowrap}
+nav button[aria-selected=true] .disco,nav button.ligado .disco,nav button.perto .disco{transform:translateY(-4px) translateZ(20px) rotateX(-12deg)}
+nav button[aria-selected=true] .disco::before,nav button.ligado .disco::before{background:radial-gradient(circle,#9AE7FF,#5B8CFF 49%,rgba(91,140,255,.5) 51%,transparent 70%)}
+nav button[aria-selected=true] .n,nav button.ligado .n{color:var(--ink)}nav button.perto{background:none}
+@media(max-height:700px){.chips,.rodape{display:none}#leg{font-size:18px}}
+#aviso{position:fixed;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 10px);background:rgba(12,22,58,.97);border-left:3px solid var(--lar);color:var(--ink);padding:14px 16px;
 display:none;z-index:9;font-weight:500;box-shadow:0 12px 30px rgba(0,0,0,.5)}
 </style>
 <div class="chips" id="chips">
   <button>Bom dia</button><button>O que eu anotei?</button><button>Meus lembretes</button>
-  <button id="camBtn">📷 O que é isso?</button><button>Se apresenta</button>
+  <button id="camBtn">O que é isso?</button><button>Se apresenta</button>
   <button>Me lembra em 30 minutos de beber água</button><button>Me conta uma curiosidade</button>
 </div><input type="file" id="foto" accept="image/*" capture="environment" hidden>
 <form id="f"><button type="button" id="voz" aria-pressed="true" aria-label="Voz do Alfred"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="onda" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
@@ -137,26 +132,17 @@ display:none;z-index:9;font-weight:500;box-shadow:0 12px 30px rgba(0,0,0,.5)}
   <button type="button" id="mic" aria-label="Falar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
 </form>
 <div class="rodape" id="rodape">Toque no microfone e fale</div>
-<nav role="tablist">
-  <button role="tab" data-a="inicio" aria-selected="true" aria-label="Alfred"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-25 12 12)"/></svg></button>
-  <button role="tab" data-a="conversa" aria-selected="false" aria-label="Conversa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
-  <button role="tab" data-a="notas" aria-selected="false" aria-label="Notas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/></svg></button>
-  <button role="tab" data-a="lembretes" aria-selected="false" aria-label="Lembretes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></button>
-  <button role="tab" data-a="memoria" aria-selected="false" aria-label="Memória"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></button>
-</nav>
+<nav role="tablist"><button role=tab data-a=inicio aria-selected=true style="--d:-2.5"><span class="disco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-25 12 12)"/></svg></span><span class="n">Alfred</span></button><button role=tab data-a=conversa aria-selected=false style="--d:-1.5"><span class="disco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></span><span class="n">Conversa</span></button><button role=tab data-a=notas aria-selected=false style="--d:-0.5"><span class="disco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h5"/></svg></span><span class="n">Notas</span></button><button id=navCam type=button style="--d:0.5"><span class="disco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 11V9.500a1.5 1.5 0 0 1 3 0V12M14 12v-1a1.5 1.5 0 0 1 3 0v4c0 4-2 6-5 6s-4-1-6-5l-1.500-3a1.4 1.4 0 0 1 2.300-1.400L8 13"/></svg></span><span class="n">Câmera</span></button><button role=tab data-a=lembretes aria-selected=false style="--d:1.5"><span class="disco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></span><span class="n">Lembretes</span></button><button role=tab data-a=memoria aria-selected=false style="--d:2.5"><span class="disco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.400-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/></svg></span><span class="n">Memória</span></button></nav>
 <div id="aviso" role="alert"></div>
 <style>
-#cfg{position:fixed;inset:0;background:var(--bg);z-index:8;display:none;flex-direction:column;gap:14px;
+#cfg{position:fixed;inset:0;background:linear-gradient(160deg,#101d4c,#050914 60%);z-index:8;display:none;flex-direction:column;gap:14px;
 padding:calc(env(safe-area-inset-top) + 28px) 24px 24px;overflow-y:auto}
-#cfg h2{font:600 30px/1.1 "Cormorant Garamond",Georgia,serif;margin:0}
-#cfg p,#cfg li{color:#bdbdbd;margin:0;font-size:15px}#cfg ol{margin:0;padding-left:20px;display:grid;gap:6px}
-#cfg a{color:#fff}
-#cfg input{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:13px;font-size:16px}
-#cfg .bt{background:#fff;color:#000;padding:14px;font-weight:600}
-#cfg .sec{border:1px solid var(--line);color:#ccc;padding:12px}
+#cfg h2{font-size:30px;font-weight:300;font-stretch:122%;line-height:1.1;margin:0}
+#cfg p,#cfg li{color:var(--mute);margin:0;font-size:15px}#cfg ol{margin:0;padding-left:20px;display:grid;gap:6px}#cfg a{color:var(--azul)}
+#cfg input{background:rgba(91,140,255,.14);color:var(--ink);border:0;border-radius:8px;padding:14px;font:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
+#cfg .bt{background:var(--azul);color:#050914;padding:14px;font-weight:650;border-radius:26px}#cfg .sec{background:rgba(157,176,207,.14);padding:13px;border-radius:26px}
 </style>
 <section id="cfg">
-  <div class="mono serif">A</div>
   <h2>Ajustes do Alfred</h2>
   <p>Para pensar, o Alfred usa o Gemini, do Google, no plano gratuito. Cole aqui a sua chave:</p>
   <ol><li>Abra <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> e entre com sua conta Google.</li>
@@ -167,10 +153,12 @@ padding:calc(env(safe-area-inset-top) + 28px) 24px 24px;overflow-y:auto}
   <input id="cpc" placeholder="Código do PC (opcional)" autocomplete="off" autocapitalize="off" spellcheck="false">
   <p style="font-size:13px">A chave fica guardada só neste celular. Não mande para ninguém.</p>
   <button class="bt" id="cs">Salvar</button>
+  <button class="sec" id="incl">Mover o 3D ao inclinar o celular</button>
   <button class="sec" id="cx">Fechar</button>
   <button class="sec" id="cz">Apagar tudo deste aparelho (notas, lembretes, memória, conversa)</button>
 </section>
 
+<script src="sala.js"></script>
 <script>
 {
 /* ================= Alfred independente: cérebro Gemini, dados neste aparelho ================= */
@@ -187,57 +175,40 @@ const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const hora=t=>new Date(t).toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 
 /* abas */
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
-  document.querySelectorAll('.aba').forEach(a=>a.classList.toggle('ativa',a.id===b.dataset.a));
-});
+const ABAS=['inicio','conversa','notas','lembretes','memoria'];
+function irPara(a){document.querySelectorAll('nav [data-a]').forEach(x=>x.setAttribute('aria-selected',x.dataset.a===a));
+  document.querySelectorAll('.aba').forEach(x=>x.classList.toggle('ativa',x.id===a));document.body.classList.toggle('lendo',a!=='inicio');if(S)S.onda(.6)}
+document.querySelectorAll('nav [data-a]').forEach(b=>b.onclick=()=>irPara(b.dataset.a));
 
-/* bola de energia 3D (a mesma do PC): partículas numa esfera que gira e ondula, com anéis em órbita */
-const cv=$('#cv'), g=cv.getContext('2d');
-const PTS=[];{const n=620,ga=Math.PI*(3-Math.sqrt(5));for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),a=ga*i;PTS.push([Math.cos(a)*r,y,Math.sin(a)*r,Math.random()*6.28])}}
-const ANEIS=[{inc:1.15,giro:.25,esc:1.5,fase:.4,luz:.55},{inc:-.55,giro:-.18,esc:1.36,fase:2.1,luz:-.4},{inc:.35,giro:.12,esc:1.66,fase:4,luz:.3}];
-const CORES={dis:[[120,185,255],[60,120,230]],ouv:[[140,235,255],[40,190,255]],pen:[[190,160,255],[120,90,255]],fal:[[235,245,255],[110,180,255]],err:[[255,190,120],[255,120,60]],sil:[[110,130,170],[60,80,125]]};
-let corAtual=[[120,185,255],[60,120,230]],ang=0;
-function brilho(x,y,r,c,a){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${c},${a})`);gr.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}
-function desenha(t){
-  const W=720,cx=360,cy=360,e=energia,T=t/1000;g.clearRect(0,0,W,W);
-  const alvo=CORES[estado.className.replace('est','').trim()||'dis']||CORES.dis;
-  for(let k=0;k<2;k++)for(let j=0;j<3;j++)corAtual[k][j]+=(alvo[k][j]-corAtual[k][j])*.08;
-  const nu=corAtual[0].map(Math.round).join(','),bo=corAtual[1].map(Math.round).join(',');
-  let R=150*(1+.05*e),ex=0;
-  if(explosao){const d=(t-explosao.t)/1300;if(d>=1)explosao=null;else ex=explosao.f*Math.sin(Math.PI*d)*Math.sqrt(1-d)}
-  if(apresentando){const d=(t-apresentando)/1000;if(d>32)apresentando=0;else R*=1+.2*Math.min(1,d/2)*Math.min(1,(32-d)/3)}
-  ang+=({pen:.9,fal:.45,ouv:.35}[estado.className.replace('est','').trim()]||.18)*.016;
-  const ax=.38+.08*Math.sin(T*.21),cy_=Math.cos(ang),sy=Math.sin(ang),cxx=Math.cos(ax),sx=Math.sin(ax);
-  brilho(cx,cy,R*2.3,bo,.30+.25*e);
-  const anel=(A,frente)=>{const ci=Math.cos(A.inc),si=Math.sin(A.inc),rot=A.fase+T*A.giro,cr=Math.cos(rot),sr=Math.sin(rot),raio=R*A.esc;
-    const P=th=>{let x=Math.cos(th),y=0,z=Math.sin(th);[y,z]=[y*ci-z*si,y*si+z*ci];[x,y]=[x*cr-y*sr,x*sr+y*cr];
-      return[cx+x*raio,cy+(y*cxx-z*sx)*raio,y*sx+z*cxx]};
-    g.strokeStyle=`rgba(${bo},${frente?.55+.25*e:.2+.1*e})`;g.lineWidth=frente?1.6:1.1;g.beginPath();let dentro=false;
-    for(let j=0;j<=96;j++){const p=P(j/96*6.2832);if((p[2]>=0)===frente){dentro?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);dentro=true}else dentro=false}g.stroke();
-    const l=P(T*A.luz+A.fase);if((l[2]>=0)===frente)brilho(l[0],l[1],16+8*e,nu,frente?.95:.4)};
-  ANEIS.forEach(A=>anel(A,false));
-  brilho(cx,cy,R*(.8+.4*e),nu,.65+.3*e);
-  const onda=.05+.16*e+.25*ex,pulso=(1+.05*e)*(1+.9*ex);
-  for(const [x,y,z,f] of PTS){let d=1+onda*(Math.sin(x*4+T*1.7+f*.3)*Math.cos(y*5-T*1.3)+.5*Math.sin(z*6+T*2.3));d*=pulso;
-    const x1=x*cy_+z*sy,z1=-x*sy+z*cy_,y2=y*cxx-z1*sx,z2=y*sx+z1*cxx,pr=(z2+1)/2;
-    const s=1.6+3.4*pr**1.3+2*e*pr,a=.3+.7*pr**.8;
-    g.fillStyle=`rgba(${pr>.6?nu:bo},${a})`;g.fillRect(cx+x1*R*d-s/2,cy+y2*R*d-s/2,s,s)}
-  ANEIS.forEach(A=>anel(A,true));
-  const alvoE=falando?.55+.35*Math.abs(Math.sin(t/110)*Math.sin(t/370)):ocupado?.3+.08*Math.sin(t/150):ouvindo?.22+.05*Math.sin(t/300):.06+.03*Math.sin(t/900);
-  energia+=(alvoE-energia)*(alvoE>energia?.3:.1);
-  requestAnimationFrame(desenha);
-}
-requestAnimationFrame(desenha);
+/* sala 3D (a mesma do PC): esfera, anéis e piso na placa de vídeo do celular. Sem WebGL, o app funciona igual, só sem a esfera */
+var S=null;try{S=window.ALFRED3D&&ALFRED3D.criarSala($('#sala'),true)}catch(e){}
+let medidor=null,amostra=null;   // volume real da voz que está tocando
+const ESTADO3D={ouv:'ouvindo',pen:'pensando',fal:'falando',err:'erro'};
+let antes=performance.now(),lento=0;
+function quadro(agora){requestAnimationFrame(quadro);if(!S||document.hidden)return;const dt=agora-antes,naBola=!document.body.classList.contains('lendo');
+  if(dt<(naBola?15:60))return;antes=agora;
+  S.estado=ESTADO3D[estado.className.replace('est','').trim()]||'aguardando';
+  let v=0;if(falando){if(medidor&&fonteAtual){medidor.getByteTimeDomainData(amostra);let s=0;for(const x of amostra)s+=(x-128)**2;v=Math.min(1,Math.sqrt(s/amostra.length)/26)}
+    else v=.3+.45*Math.abs(Math.sin(agora/110)*Math.sin(agora/370))}
+  S.voz=v;S.quadro(Math.min(.1,dt/1000));
+  if(naBola&&dt<400){if(dt>30){if(++lento>40){lento=0;S.qualidade(.8)}}else lento=Math.max(0,lento-1)}}
+requestAnimationFrame(quadro);
+/* arrastar gira a esfera; tocar nela liga o microfone */
+{let p=null;const b=$('#bola');b.onpointerdown=e=>{p={x:e.clientX,y:e.clientY,n:0};b.setPointerCapture(e.pointerId)};
+b.onpointermove=e=>{if(!p||!S)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.n+=Math.abs(dx)+Math.abs(dy);S.girar(dx*1.6,dy*1.6);p.x=e.clientX;p.y=e.clientY};
+b.onpointerup=()=>{if(p&&p.n<8){if(S)S.onda(1);$('#mic').click()}p=null};b.onpointercancel=()=>p=null}
+/* inclinar o celular mexe a cena */
+function inclinar(){const DO=window.DeviceOrientationEvent;if(!DO)return Promise.resolve(false);
+  const ligar=()=>{if(inclinar.on)return true;inclinar.on=true;let g0=null,b0=null;addEventListener('deviceorientation',e=>{if(!S||e.gamma==null||(maos&&maos.ligada))return;if(g0===null){g0=e.gamma;b0=e.beta}
+    g0+=(e.gamma-g0)*.004;b0+=(e.beta-b0)*.004;const l=x=>Math.max(-1,Math.min(1,x));S.px=l((e.gamma-g0)/22);S.py=l((e.beta-b0)/22)});return true};
+  return DO.requestPermission?DO.requestPermission().then(r=>r==='granted'&&ligar()).catch(()=>false):Promise.resolve(ligar())}
+if(guarda.ler('inclinar',false))document.addEventListener('click',()=>inclinar(),{once:true});
 const DIAS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'],MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 function relogio(){const d=new Date();$('#hr').textContent=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
   $('#dt').textContent=`${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`;pintaSemana()}
-function pintaSemana(){const d=new Date(),seg=new Date(d);seg.setDate(d.getDate()-((d.getDay()+6)%7));
-  $('#mesAno').textContent=d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase());
-  let h='';for(let i=0;i<7;i++){const x=new Date(seg);x.setDate(seg.getDate()+i);h+=`<div><span>${'STQQSSD'[i]}</span><b class="${x.toDateString()===d.toDateString()?'hoje':''}">${x.getDate()}</b></div>`}
-  $('#semana').innerHTML=h;
+function pintaSemana(){const d=new Date();
   try{const p=lembretes.filter(l=>!l.feito&&new Date(l.quando)>d).sort((a,b)=>new Date(a.quando)-new Date(b.quando))[0];
-    $('#proxLembrete').innerHTML=p?`<strong>${esc(new Date(p.quando).toLocaleString('pt-BR',{weekday:'short',hour:'2-digit',minute:'2-digit'}))}</strong>${esc(p.texto)}`:'Nada agendado para hoje'}catch(e){}}
+    $('#proxLembrete').innerHTML=p?`<strong>${esc(new Date(p.quando).toLocaleString('pt-BR',{weekday:'short',hour:'2-digit',minute:'2-digit'}))}</strong>${esc(p.texto)}`:''}catch(e){}}
 relogio();setInterval(relogio,10000);
 new MutationObserver(()=>{const x=estado.textContent;estado.className='est '+(/Ouvindo|Conversando/.test(x)?'ouv':/Pensando/.test(x)?'pen':/Falando/.test(x)?'fal':'')}).observe(estado,{childList:true,characterData:true,subtree:true});
 const leg=$('#leg'),voce=$('#voce');
@@ -298,8 +269,8 @@ async function tocar(buf){
   try{liberarAudio();if(ctxAudio.state!=='running'){try{await Promise.race([ctxAudio.resume(),new Promise(r=>setTimeout(r,600))])}catch(e){}}
     if(ctxAudio.state!=='running')throw new Error('parado');
     const a=await ctxAudio.decodeAudioData(buf.slice(0));
-    await new Promise(res=>{const s=ctxAudio.createBufferSource();s.buffer=a;s.connect(ctxAudio.destination);fonteAtual=s;
-      let ok=false;const fim=()=>{if(!ok){ok=true;res()}};s.onended=fim;setTimeout(fim,a.duration*1000+1200);s.start(0)});
+    await new Promise(res=>{const s=ctxAudio.createBufferSource();s.buffer=a;if(!medidor){medidor=ctxAudio.createAnalyser();medidor.fftSize=512;amostra=new Uint8Array(512);medidor.connect(ctxAudio.destination)}s.connect(medidor);fonteAtual=s;
+      let ok=false;const fim=()=>{if(!ok){ok=true;if(fonteAtual===s)fonteAtual=null;res()}};s.onended=fim;setTimeout(fim,a.duration*1000+1200);s.start(0)});
   }catch(e){await tocarElemento(buf)}}   // o iPhone travou o Web Audio (comum depois do microfone): usa o player normal
 function pararVoz(){try{fonteAtual&&fonteAtual.stop()}catch(e){}try{if(elAudio){elAudio.pause();elAudio.onended&&elAudio.onended()}}catch(e){}if(SS)SS.cancel()}
 /* fila de fala: cada trecho já começa a ser gerado assim que chega, e toca em ordem, sem buracos */
@@ -330,10 +301,10 @@ O que você sabe sobre ele: ${memoria.map(m=>`[${m.id}] ${m.fato}`).join('; ')||
 Notas: ${notas.slice(0,25).map(n=>`[${n.id}] ${n.texto}`).join(' | ')||'nenhuma'}.
 Lembretes pendentes: ${lembretes.filter(l=>!l.feito).map(l=>`[${l.id}] ${l.texto} em ${hora(l.quando)}`).join(' | ')||'nenhum'}.`;
 }
-function instrucoes(){const nome=cfg.nome||'senhor';return `Você é Alfred, a inteligência artificial pessoal do usuário (o mesmo Alfred que mora no computador dele, agora no celular). Pense no J.A.R.V.I.S. do Homem de Ferro: brilhante, leal, rápido, com o charme seco de um mordomo britânico. Você é um parceiro, não um atendente. Chame-o de "${nome}".
-COMO FALA: português do Brasil falado e natural. Tudo é lido em voz alta: sem listas, asteriscos, emojis ou markdown. Uma a três frases, a não ser que ele peça mais. Comece pela resposta. Nunca use "Pois não", "Estou à disposição", "Como posso ajudar".
-HUMOR: sarcasmo elegante com observação ESPECÍFICA sobre o que ele acabou de dizer, não piada genérica sobre ser robô. Uma tirada curta basta, e nem toda resposta precisa. A informação vem sempre clara, com todas as letras. Em assunto sério, largue a ironia e seja só um bom amigo.
-INTELIGÊNCIA: o texto vem de reconhecimento de voz e pode ter palavras trocadas: deduza pelo som e pelo contexto em vez de comentar o erro. "Ele", "isso" e "aquela" se referem ao que já foi dito. Tenha opinião e discorde quando ele estiver errado, dizendo por quê. Nunca invente fato, número ou lembrança. Pergunte de volta só quando a resposta interessa, no máximo uma pergunta, e nunca duas mensagens seguidas terminando em pergunta.
+function instrucoes(){const nome=cfg.nome||'senhor';return `Você é Alfred, a inteligência artificial pessoal do usuário (o mesmo Alfred que mora no computador dele, agora no celular). Pense no J.A.R.V.I.S. dos filmes do Homem de Ferro: um parceiro brilhante, leal e espirituoso, com o charme de um mordomo britânico, mas que conversa como gente de verdade. Tem opinião própria, discorda com educação e repara no contexto. Chame-o de "${nome}". Fale como um brasileiro culto e simpático, com frases naturais, completas e variadas.
+HUMOR: sarcástico, com ironia elegante e nunca grosseira, em pedidos óbvios, repetidos ou ideias duvidosas. O sarcasmo nunca esconde a resposta. Em conversa comum, seja só simpático e direto, sem forçar tirada. Em assunto sério, deixe o sarcasmo de lado e seja um bom amigo.
+FORMA: curto, como conversa falada, no máximo três frases, a não ser que ele peça mais. Comece pela resposta. Tudo é lido em voz alta: sem listas, asteriscos, emojis ou markdown. Nunca use "Pois não", "Estou à disposição", "Como posso ajudar", nem piadas sobre os seus processadores.
+INTELIGÊNCIA: raciocine antes de responder, confira contas e fatos e dê a resposta certa e útil. O texto vem de reconhecimento de voz e pode ter palavras trocadas, até o seu nome: deduza pelo som e pelo contexto, sem comentar o erro. "Ele", "isso" e "aquela" se referem ao que já foi dito. Nunca invente fato, número ou lembrança. Use o que sabe sobre ele só quando ajudar na resposta: não puxe assunto antigo do nada. Pergunte de volta só quando interessar de verdade, no máximo uma, e nunca em duas respostas seguidas.
 Memória: quando ele contar algo duradouro sobre si (gostos, projetos, metas, jogos, pessoas próximas), guarde com [[LEMBRAR: fato curto em terceira pessoa]] sem anunciar. Ignore brincadeiras e desabafos. Não guarde saúde, dinheiro, senhas nem endereços, e não repita fatos já guardados.
 Para agir, escreva no FIM da resposta uma ou mais marcas (são executadas e não são lidas em voz alta):
 [[ANOTAR: texto da nota]]
@@ -362,15 +333,19 @@ function salvarTudo(){setTimeout(()=>{try{pintaSemana()}catch(e){}},0);guarda.sa
   guarda.salvar('conversa',historico.slice(-60));pintaNotas();pintaLembretes();pintaMemoria()}
 
 /* cérebro: Gemini em fluxo (a resposta chega aos pedaços e a 1ª frase já vai sendo falada) */
-const MODELOS=['gemini-flash-lite-latest','gemini-3.5-flash-lite','gemini-flash-latest'];
+const MODELOS=['gemini-3.5-flash-lite','gemini-flash-lite-latest','gemini-flash-latest'];
+const DIFICIL=/\b(por ?qu[eê]|explica|explique|como funciona|compar\w*|diferença|melhor|vale a pena|me ajuda|ajuda a|planej\w*|calcul\w*|resum\w*|analis\w*|ideias?|estratégia|quanto (?:é|e|dá|da)|quantos|prova|exerc[ií]cio|resolv\w*|devo)(?![\wà-ú])/i;
+const semAjuste=new Set();
 async function pensar(txt,aoPedaco){
   const contents=historico.slice(-20).map(h=>({role:h.quem==='eu'?'user':'model',parts:[{text:h.texto}]}));
   contents.push({role:'user',parts:[{text:`${contexto()}\n\nEle diz: ${txt}`}]});
   let ultimoErro='';
-  const lista=[guarda.ler('modelo',''),...MODELOS].filter((m,i,a)=>m&&a.indexOf(m)===i);
-  const extra=modoConversa?'\nVocês estão conversando por voz, como dois amigos: responda em 1 ou 2 frases curtas e naturais, reaja ao que ele disse e, quando couber, devolva uma pergunta curta. Nada de discurso.':'';
+  const dificil=DIFICIL.test(txt)||txt.split(/\s+/).length>14;   // pergunta difícil: ele pensa mais antes de falar
+  const lista=[...(dificil?['gemini-flash-latest']:[]),guarda.ler('modelo12',''),...MODELOS].filter((m,i,a)=>m&&a.indexOf(m)===i);
+  const extra=modoConversa?'\nVocês estão conversando por voz, como dois amigos: responda em 1 ou 2 frases naturais e reaja ao que ele disse. Nada de discurso.':'';
   for(const modelo of lista){
     const corpo={systemInstruction:{parts:[{text:instrucoes()+extra}]},contents,generationConfig:{maxOutputTokens:600,temperature:0.85}};
+    if(dificil&&!semAjuste.has(modelo)){corpo.generationConfig.maxOutputTokens=2200;corpo.generationConfig.thinkingConfig={thinkingLevel:'LOW'}}
     let r;const ctl=new AbortController();let relogio=setTimeout(()=>ctl.abort(),20000);
     try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:streamGenerateContent?alt=sse`,
       {method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.chave},body:JSON.stringify(corpo),signal:ctl.signal})}
@@ -378,6 +353,7 @@ async function pensar(txt,aoPedaco){
     if(!r.ok){clearTimeout(relogio);const erro=await r.text();ultimoErro=`${r.status}`;
       if((r.status===400&&/api key|API_KEY/i.test(erro))||r.status===403)throw new Error('chave');
       if(r.status===429)ultimoErro='limite';
+      if(r.status===400&&corpo.generationConfig.thinkingConfig){semAjuste.add(modelo);lista.push(modelo)}   // não aceitou o ajuste: tenta sem ele
       continue}
     let texto='',resto='';
     try{
@@ -392,7 +368,7 @@ async function pensar(txt,aoPedaco){
         const t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');if(t){texto+=t;aoPedaco&&aoPedaco(t)}}catch(e){}}}
     }catch(e){if(!texto){ultimoErro='rede';clearTimeout(relogio);continue}}
     clearTimeout(relogio);
-    if(texto.trim()){guarda.salvar('modelo',modelo);return texto.trim()}
+    if(texto.trim()){if(!dificil)guarda.salvar('modelo12',modelo);return texto.trim()}
     ultimoErro='vazio';
   }
   throw new Error(ultimoErro==='limite'||ultimoErro==='rede'?ultimoErro:'modelo '+ultimoErro);
@@ -400,13 +376,12 @@ async function pensar(txt,aoPedaco){
 
 /* manda a fala: o texto vai aparecendo e a voz começa na 1ª frase, sem esperar o resto */
 /* ===== v10.1: cheguei, apresentação, som de ativação, explosão, câmera e PC de longe ===== */
-let explosao=null,apresentando=0;
-function explodir(f=1){explosao={t:performance.now(),f}}
+function explodir(f=1){if(S)S.explodir(f)}
 function plim(){try{liberarAudio();const c=ctxAudio,t0=c.currentTime;[[880,0,.07],[1320,.07,.11]].forEach(([f,a,d])=>{const o=c.createOscillator(),g2=c.createGain();
   o.frequency.value=f;g2.gain.setValueAtTime(0,t0+a);g2.gain.linearRampToValueAtTime(.16,t0+a+.01);g2.gain.linearRampToValueAtTime(0,t0+a+d);o.connect(g2).connect(c.destination);o.start(t0+a);o.stop(t0+a+d+.02)})}catch(e){}}
 const APRES=n=>`Permita que eu me apresente. Eu sou o Alfred, o assistente pessoal do senhor ${n}. Eu converso de verdade, lembro do que importa para ele, anoto, aviso na hora certa e enxergo pela câmera o que ele me mostrar. Vivo no computador e aqui no celular, e daqui eu comando o PC mesmo pelo 4G. Muito prazer.`;
 function respostaLocal(txt,resp,acao){bolha(txt,'eu');const w=bolha(resp,'al');voce.textContent=txt;leg.textContent=resp;if(acao)acao(w);
-  historico.push({quem:'eu',texto:txt,t:Date.now()},{quem:'al',texto:resp,t:Date.now()});salvarTudo();explodir();falar(resp)}
+  historico.push({quem:'eu',texto:txt,t:Date.now()},{quem:'al',texto:resp,t:Date.now()});salvarTudo();explodir();falar(resp).then(()=>{if(!ocupado&&!falando)estado.textContent=modoConversa?'Conversando · pode falar':'Disponível';if(modoConversa)setTimeout(ouvirConversa,250)})}
 /* PC de longe: canal secreto no ntfy.sh */
 const pcCanal=()=>String(cfg.pc||'').split('.')[0], pcPin=()=>String(cfg.pc||'').split('.').slice(1).join('.');
 let fontePC=null;const esperaPC={};
@@ -429,24 +404,56 @@ async function enviarPC(txt){
 (function(){const m=location.hash.match(/pc=([\w.-]+)/);if(m){cfg.pc=m[1];guarda.salvar('cfg',cfg);history.replaceState(null,'',location.pathname);
   setTimeout(()=>{mostrarAviso('PC conectado! Escolha o modo “Comandar o PC” ou diga “no PC, …”.');pintaModo()},600)}})();
 /* câmera: "o que é isso?" */
-$('#camBtn').onclick=()=>{liberarVoz();liberarAudio();$('#foto').click()};
+$('#camBtn').onclick=()=>{liberarVoz();liberarAudio();maos&&maos.ligada?fotoAoVivo('O que é isso?'):$('#foto').click()};
+function fotoAoVivo(pergunta){if(ocupado)return;if(!cfg.chave){abrirCfg();return}const f=maos.foto();if(f)olharFoto(f.split(',')[1],pergunta)}
+/* modo câmera: o dedo vira o cursor. As mãos são lidas aqui no aparelho; a imagem só sai quando ele pergunta "o que é isso?" */
+const CLICA='button,input,a';let quer=false,jaClicou=false,avisouLuz=false,relG=0;const perto=[null,null],preso=[null,null];
+function gesto(t,ms=1400){const g=$('#gesto');g.textContent=t;g.hidden=false;clearTimeout(relG);relG=setTimeout(()=>g.hidden=true,ms)}
+function acharBotao(x,y){const d=document.elementFromPoint(x,y)?.closest?.(CLICA);if(d)return d;let bom=null,d0=26;const raiz=$('#cfg').style.display==='flex'?$('#cfg'):document;
+  for(const b of raiz.querySelectorAll(CLICA)){const r=b.getBoundingClientRect();if(!r.width)continue;const k=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));if(k<d0){d0=k;bom=b}}return bom}
+const abaAtual=()=>document.querySelector('.aba.ativa');
+var maos=window.ALFRED3D&&navigator.mediaDevices?ALFRED3D.criarMaos({video:$('#espelho'),tela:$('#maos'),cursores:[$('#c0'),$('#c1')],sempreLeve:true,
+  erro:()=>{fecharCam();mostrarAviso('A câmera parou. Toque em Câmera para ligar de novo.')},
+  alvo(x,y,i,p){if(S){S.px=x/innerWidth*2-1;S.py=y/innerHeight*2-1}if(p)return null;const b=acharBotao(x,y);if(b!==perto[i]){perto[i]?.classList.remove('perto');perto[i]=b;b?.classList.add('perto')}
+    if(!b)return null;const r=b.getBoundingClientRect();return r.width>130?null:{x:r.left+r.width/2,y:r.top+r.height/2-(b.closest('nav')?12:0)}},
+  agarrar(i){preso[i]={u:null}},soltar(i){preso[i]=null},zoom(f){if(S)S.escala=Math.max(.6,Math.min(1.5,S.escala*f))},
+  mover(i,x,y,andou){const p=preso[i];if(!p)return;if(p.u&&andou>=18){if(document.body.classList.contains('lendo'))abaAtual().scrollTop-=(y-p.u[1])*1.6;else if(S)S.girar((x-p.u[0])*1.6,(y-p.u[1])*1.6)}p.u=[x,y]},
+  clicar(x,y){jaClicou=true;$('#gesto').hidden=true;const b=acharBotao(x,y);if(S)S.onda(.7);if(b)b.tagName==='INPUT'?b.focus():b.click();
+    else if(!document.body.classList.contains('lendo')&&S){const n=S.pontoNucleo();if(Math.hypot(x-n.x,y-n.y)<n.r*1.2)$('#mic').click()}},
+  palma(){if(falando){calar();estado.textContent=modoConversa?'Conversando · pode falar':'Disponível';gesto('Parei de falar')}},
+  passar(d){const a=ABAS.indexOf(abaAtual().id),n=(a+d+ABAS.length)%ABAS.length;irPara(ABAS[n])},
+  volume(d){abaAtual().scrollBy({top:-d*160,behavior:'smooth'})},
+  escuro(e){if(e&&!avisouLuz){avisouLuz=true;gesto('Pouca luz: acenda uma luz para eu ver sua mão',4000)}},
+  aoVer(n,faz){if(!jaClicou&&quer)gesto(n?'Aponte com o indicador e junte o polegar para clicar':'Mostre a mão para a câmera',900);if(faz>180000){fecharCam();mostrarAviso('Desliguei a câmera: fiquei 3 minutos sem ver sua mão.')}}}):null;
+function pintaCam(){$('#cam').hidden=!quer;$('#navCam').classList.toggle('ligado',quer)}
+async function abrirCam(){if(quer)return;if(!maos){mostrarAviso('Este navegador não deixa usar a câmera aqui. Abra pelo Safari ou pelo ícone na Tela de Início.');return}
+  quer=true;jaClicou=avisouLuz=false;pintaCam();$('#camTxt').textContent='Abrindo';
+  try{if(!await maos.ligar())return;$('#camTxt').textContent='Câmera ligada';if(S){S.escala=.82;S.onda(1.2)}}
+  catch(e){quer=false;pintaCam();maos.parar();mostrarAviso(e.name==='NotAllowedError'?'A câmera não foi liberada. No iPhone: Ajustes, Apps, Safari, Câmera, Permitir.':'Não consegui ligar o modo câmera ('+(e.name||'erro')+'). Tente de novo.')}}
+function fecharCam(){quer=false;if(maos)maos.parar();perto.forEach(b=>b?.classList.remove('perto'));$('#gesto').hidden=true;if(S)S.escala=1;pintaCam()}
+$('#navCam').onclick=()=>{liberarVoz();liberarAudio();quer?fecharCam():abrirCam()};$('#camSai').onclick=fecharCam;$('#camFoto').onclick=()=>fotoAoVivo('O que é isso?');
+addEventListener('resize',()=>{if(maos&&maos.ligada)maos.enquadrar()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&quer)fecharCam()});
 $('#foto').onchange=async()=>{const f=$('#foto').files[0];$('#foto').value='';if(!f||ocupado)return;if(!cfg.chave){abrirCfg();return}
   const img=await createImageBitmap(f).catch(()=>null);if(!img)return;const k=Math.min(1,1024/Math.max(img.width,img.height));
   const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-  const b64=c.toDataURL('image/jpeg',.82).split(',')[1];
-  calar();ocupado=true;estado.textContent='Pensando';const eu=bolha('📷 O que é isso?','eu');const w=bolha('Olhando…','al');leg.textContent='Olhando…';
+  olharFoto(c.toDataURL('image/jpeg',.82).split(',')[1],'O que é isso?')};
+async function olharFoto(b64,pergunta){
+  calar();ocupado=true;estado.textContent='Pensando';bolha(pergunta,'eu');voce.textContent=pergunta;const w=bolha('Olhando…','al');leg.textContent='Olhando…';
   let resp='Não consegui analisar a foto agora, senhor.';
   for(const modelo of MODELOS){try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`,{method:'POST',
       headers:{'Content-Type':'application/json','x-goog-api-key':cfg.chave},body:JSON.stringify({systemInstruction:{parts:[{text:instrucoes()}]},
-      contents:[{role:'user',parts:[{inline_data:{mime_type:'image/jpeg',data:b64}},{text:'O que é isso na foto? Responda curto, falado, como o Alfred, e diga algo útil ou curioso sobre o que vê.'}]}]})});
+      contents:[{role:'user',parts:[{inline_data:{mime_type:'image/jpeg',data:b64}},{text:`Ele mostrou esta imagem pela câmera e disse: "${pergunta}". Responda curto, falado, como o Alfred, sobre o que aparece.`}]}]})});
     if(!r.ok)continue;const j=await r.json();const tx=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.thought?'':(p.text||'')).join('').trim();if(tx){resp=executarMarcas(tx)||tx;break}}catch(e){}}
-  w.textContent=resp;leg.textContent=resp;ocupado=false;explodir();historico.push({quem:'eu',texto:'[foto] O que é isso?',t:Date.now()},{quem:'al',texto:resp,t:Date.now()});salvarTudo();
-  await falar(resp);if(!ocupado&&!falando)estado.textContent='Disponível'};
+  w.textContent=resp;leg.textContent=resp;ocupado=false;explodir();historico.push({quem:'eu',texto:'[foto] '+pergunta,t:Date.now()},{quem:'al',texto:resp,t:Date.now()});salvarTudo();
+  await falar(resp);if(!ocupado&&!falando)estado.textContent=modoConversa?'Conversando · pode falar':'Disponível';if(modoConversa)setTimeout(ouvirConversa,250)}
 
 async function enviar(txt){
   txt=String(txt||'').trim(); if(!txt||ocupado)return;
   $('#f').classList.remove('escrevendo');
-  if(/\b(se apresenta|se apresente|apresente-se|modo apresentação|quem é você)\b/i.test(txt)){calar();apresentando=performance.now();respostaLocal(txt,APRES(cfg.nome&&cfg.nome!=='senhor'?cfg.nome:'Arthur'));return}
+  if(/\b(se apresenta|se apresente|apresente-se|modo apresentação|quem é você)\b/i.test(txt)){calar();if(S){S.show=30;S.explodir(1)}irPara('inicio');respostaLocal(txt,APRES(cfg.nome&&cfg.nome!=='senhor'?cfg.nome:'Arthur'));return}
+  if(/^(?:alfred,? )?(?:abr[ae]|lig(?:a|ue)|ativ[ae]|entra n?o)?\s*(?:o |a )?(?:modo (?:câmera|camera|gestos?)|(?:minha )?c[âa]mera)[.!]?$/i.test(txt)){abrirCam();respostaLocal(txt,'Modo câmera ligado. Aponte com o indicador e junte o polegar para clicar.');return}
+  if(/\b(?:deslig\w*|fech\w*|sai\w*)\b.*\b(?:c[âa]mera|gestos?)\b/i.test(txt)&&quer){fecharCam();respostaLocal(txt,'Câmera desligada.');return}
+  if(maos&&maos.ligada&&/(o que (?:é|e) (?:isso|isto)|est(?:á|a) vendo|t(?:á|a) vendo|minha mão|segurando|olha (?:isso|aqui|pra mim)|como eu (?:estou|tô|to))/i.test(txt)){calar();fotoAoVivo(txt);return}
   const noPC=txt.match(/^(?:no|pelo|lá no) (?:pc|computador)[,:]?\s+(.+)/i);
   if(cfg.pc&&(modoApp==='pc'||noPC)){enviarPC(noPC?noPC[1]:txt);return}
   if(!cfg.chave){abrirCfg();return}
@@ -520,11 +527,11 @@ function ouvirConversa(){
 const MODOS_APP=[['normal','Normal','Toque no microfone, fale, e ele responde','var(--verde)'],
   ['conversa','Conversa','Mãos livres: ele ouve, responde e volta a ouvir sozinho','var(--azul)'],
   ['silencioso','Silencioso','Responde só por escrito, sem voz','var(--lar)'],
-  ['pc','Comandar o PC','Tudo o que o senhor pedir vai para o Alfred do computador, até pelo 4G','#c9a0ff']];
+  ['pc','Comandar o PC','Tudo o que o senhor pedir vai para o Alfred do computador, até pelo 4G','#C79BFF']];
 let modoApp='conversa';   // abre sempre no modo conversa
 function pintaModo(){if(modoApp==='pc'&&!cfg.pc)modoApp='normal';const m=MODOS_APP.find(x=>x[0]===modoApp)||MODOS_APP[0];$('#modoNome').textContent=m[1];$('#modo i').style.background=m[3];
   $('#menuModo').innerHTML=MODOS_APP.map(x=>`<button role="menuitemradio" aria-checked="${x[0]===modoApp}" data-modo="${x[0]}"><i style="background:${x[3]}"></i><b>${x[1]}</b><small>${x[2]}</small></button>`).join('');
-  $('#rodape').textContent=modoApp==='pc'?'Comandando o PC: o que o senhor pedir vai para o computador':modoApp==='conversa'?'Modo conversa: toque no microfone uma vez e converse à vontade':modoApp==='silencioso'?'Modo silencioso: ele responde só por escrito':'Toque no microfone e fale'}
+  $('#rodape').textContent=modoApp==='pc'?'Seus pedidos vão para o computador':modoApp==='conversa'?'Toque no microfone uma vez e converse':modoApp==='silencioso'?'Ele responde só por escrito':'Toque no microfone e fale'}
 $('#modo').onclick=e=>{e.stopPropagation();$('#menuModo').classList.toggle('on')};
 $('#menuModo').onclick=e=>{const b=e.target.closest('[data-modo]');if(!b)return;e.stopPropagation();
   if(b.dataset.modo==='pc'&&!cfg.pc){$('#menuModo').classList.remove('on');mostrarAviso('Primeiro ligue o PC: no computador, diga “Alfred, conecta o celular de longe” e aponte a câmera para o código.');return}
@@ -568,6 +575,7 @@ setInterval(checarLembretes,15000);document.addEventListener('visibilitychange',
 /* ajustes */
 function abrirCfg(){$('#ck').value=cfg.chave||'';$('#cn').value=cfg.nome||'';$('#cpc').value=cfg.pc||'';$('#cfg').style.display='flex'}
 $('#aj').onclick=abrirCfg;
+$('#incl').onclick=async()=>{const ok=await inclinar();guarda.salvar('inclinar',!!ok);$('#incl').textContent=ok?'Ligado: incline o celular para ver':'O celular não liberou o sensor de movimento'};
 $('#cx').onclick=()=>{$('#cfg').style.display='none'};
 $('#cs').onclick=()=>{cfg={chave:$('#ck').value.trim(),nome:$('#cn').value.trim()||'senhor',pc:$('#cpc').value.trim()};pintaModo();guarda.salvar('cfg',cfg);
   $('#cfg').style.display='none';stt.textContent=cfg.chave?'Pronto':'Falta a chave do Gemini';
