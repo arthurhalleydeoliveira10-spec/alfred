@@ -184,6 +184,7 @@ padding:calc(env(safe-area-inset-top) + 28px) 24px 24px;overflow-y:auto}
 <section id="cfg">
   <button class="ico" id="cx" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <h2>Ajustes do Alfred</h2>
+  <p style="font-size:14px">Versão 12.4</p>
   <p>Para pensar, o Alfred usa o Gemini, do Google, no plano gratuito. Cole aqui a sua chave:</p>
   <ol><li>Abra <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> e entre com sua conta Google.</li>
   <li>Toque em <b>Create API key</b> (Criar chave) e copie.</li><li>Cole abaixo e toque em Salvar.</li></ol>
@@ -812,7 +813,7 @@ if(historico.length){const sep=document.createElement('p');sep.className='dica';
 stt.textContent=cfg.chave?'Pronto':'Falta a chave do Gemini';
 pintaNotas();pintaLembretes();pintaMemoria();checarLembretes();pintaTreinos();pintaGestos();pintaAvisos();pintaResumo();aoAbrir();
 if(!cfg.chave)setTimeout(abrirCfg,600);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 
 }
 </script>
