@@ -103,7 +103,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:8px
 <main id="conversa" class="aba"><p class="titulo">Conversa</p><div class="b al" id="boas">Às ordens, senhor. Toque no microfone e fale, ou escreva abaixo.</div></main>
 <main id="notas" class="aba"><p class="titulo">Notas</p><p class="dica">Diga “anota…” na conversa, ou escreva abaixo.</p><div id="ln" style="display:grid;gap:8px"></div></main>
 <main id="lembretes" class="aba"><p class="titulo">Lembretes</p><p class="dica">Peça na conversa: “me lembra amanhã às 9 de ligar pro dentista”. </p><button id="novoLemb">Novo lembrete</button><button class="sec" id="avLiga"></button>
-  <div id="avPassos" hidden><ol><li>Instale o app grátis <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">ntfy</a> e permita as notificações.</li><li>Nele, toque em + e cole este nome:<button class="sec" id="avCopia"></button></li><li>Volte aqui e teste. O aviso chega em uns 15 segundos.<button class="sec" id="avTesta">Testar aviso</button></li></ol>
+  <div id="avPassos" hidden><ol><li>Instale o app grátis <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">ntfy</a> e permita as notificações.</li><li>Nele, toque em + e cole este nome:<button class="sec" id="avCopia"></button></li><li>Volte aqui e teste. O aviso chega em uns 30 segundos.<button class="sec" id="avTesta">Testar aviso</button></li></ol>
   <p class="dica">O texto dos lembretes passa pelo servidor do ntfy.sh, com esse nome secreto. Não escreva senhas neles nem mostre o nome a ninguém.</p></div><div id="ll" style="display:grid;gap:8px"></div></main>
 <main id="mais" class="aba"><p class="titulo">Mais</p><div class="lista">
   <button data-ir="tradutor"><b>Tradutor</b><small>Conversa em dois idiomas, falada, e tradução de fotos</small></button>
@@ -626,7 +626,7 @@ function checarLembretes(){const agora=Date.now();let mudou=false;
   for(const l of lembretes){if(!l.feito&&l.quando<=agora){mostrarAviso('Lembrete: '+l.texto);bolha((cfg.nome||'Senhor')+', '+l.texto+'.','al');
     falar((cfg.nome||'Senhor')+', '+l.texto+'.');l.feito=true;mudou=true}}
   if(mudou)salvarTudo()}
-setInterval(checarLembretes,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checarLembretes()});
+setInterval(checarLembretes,15000);setInterval(()=>lembretes.forEach(agendarAviso),60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checarLembretes()});
 
 /* ajustes */
 function abrirCfg(){$('#ck').value=cfg.chave||'';$('#cn').value=cfg.nome||'';$('#cpc').value=cfg.pc||'';$('#cfg').style.display='flex'}
@@ -656,7 +656,17 @@ const semMarcas=t=>t&&t.replace(/\[\[[^\]]*\]\]/g,'').trim();
 /* --- avisos com o app fechado (ntfy, até 3 dias à frente; ao abrir o app ele agenda os próximos) --- */
 let avisos=guarda.ler('avisos',{on:false,canal:''});
 const LIM=3*864e5-6e5;
-const mandarAviso=(id,titulo,texto,quando)=>fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:avisos.canal,sequence_id:id,title:titulo,message:texto,delay:String(Math.round(quando/1000))})}).then(r=>{if(!r.ok)throw new Error(r.status)});
+/* tempo relativo ("90s") em vez de hora exata: não depende do relógio do celular bater com o do servidor */
+async function mandarAviso(id,titulo,texto,quando){let motivo='rede';
+  for(let i=0;i<3;i++){const delay=Math.max(15,Math.round((quando-Date.now())/1000))+'s',c=new AbortController(),t=setTimeout(()=>c.abort(),9000);
+    try{const x=i%2?await fetch(`https://ntfy.sh/${avisos.canal}?`+new URLSearchParams({title:titulo,sid:id,delay}),{method:'POST',body:texto,signal:c.signal})
+        :await fetch('https://ntfy.sh/',{method:'POST',signal:c.signal,body:JSON.stringify({topic:avisos.canal,sequence_id:id,title:titulo,message:texto,delay})});
+      if(x.ok){clearTimeout(t);return}
+      const e=await x.json().catch(()=>({}));motivo=x.status===429?'limite':`${e.code||x.status} ${e.error||''}`.trim();if(x.status===429)i=9}
+    catch(e){motivo=e.name==='AbortError'?'demorou':'rede'}finally{clearTimeout(t)}
+    if(i<2)await new Promise(q=>setTimeout(q,1200))}
+  throw new Error(motivo)}
+const PORQUE={rede:'O iPhone não alcançou o ntfy.sh. Troque entre Wi-Fi e 5G e tente de novo.',demorou:'O ntfy.sh demorou demais. Troque entre Wi-Fi e 5G e tente de novo.',limite:'O ntfy.sh limitou esta rede (acontece no 5G, que divide o endereço com muita gente). Tente pelo Wi-Fi.'};
 function agendarAviso(l){const f=l.quando-Date.now();if(!avisos.on||l.feito||l.ag||f<15000||f>LIM)return;l.ag=1;mandarAviso(l.id,'Alfred',l.texto,l.quando).catch(()=>{l.ag=0}).then(()=>guarda.salvar('lembretes',lembretes))}
 function cancelarAviso(id){const l=lembretes.find(x=>x.id===id);if(l&&l.ag&&!l.feito&&l.quando>Date.now())fetch(`https://ntfy.sh/${avisos.canal}/${id}`,{method:'DELETE'}).catch(()=>{});return 1}
 function pintaAvisos(){$('#avLiga').textContent=avisos.on?'Avisos com o app fechado: ligados':'Avisar também com o app fechado';$('#avPassos').hidden=!avisos.on||avisos.fechado;$('#avCopia').textContent=avisos.canal||''}
@@ -664,7 +674,10 @@ async function copiar(t,b){try{await navigator.clipboard.writeText(t);const a=b.
 $('#avLiga').onclick=()=>{if(!avisos.on){if(!avisos.canal)avisos.canal='alfred-'+[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(36).padStart(2,'0')).join('');avisos.on=true;avisos.fechado=false;lembretes.forEach(agendarAviso);agendarResumo()}
   else if(!avisos.fechado)avisos.fechado=true;else avisos.fechado=false;guarda.salvar('avisos',avisos);pintaAvisos()};
 $('#avCopia').onclick=()=>copiar(avisos.canal,$('#avCopia'));
-$('#avTesta').onclick=()=>{$('#avTesta').textContent='Enviado: feche o app e espere';mandarAviso('teste','Alfred','Funcionou, senhor. Agora eu aviso mesmo com o app fechado.',Date.now()+15000).catch(()=>{$('#avTesta').textContent='Não consegui enviar. Tente de novo'})};
+$('#avTesta').onclick=async()=>{const b=$('#avTesta');b.disabled=true;b.textContent='Enviando…';
+  try{await mandarAviso('teste','Alfred','Funcionou, senhor. Agora eu aviso mesmo com o app fechado.',Date.now()+20000);b.textContent='Enviado! Feche o app e espere 30 segundos'}
+  catch(e){b.textContent='Testar de novo';mostrarAviso(PORQUE[e.message]||'O ntfy.sh recusou o aviso: '+e.message)}
+  b.disabled=false};
 
 /* --- clima (Open-Meteo, grátis e sem chave) --- */
 const CEU={0:'céu limpo',1:'quase limpo',2:'parcialmente nublado',3:'nublado',45:'neblina',48:'neblina',51:'garoa',53:'garoa',55:'garoa forte',61:'chuva fraca',63:'chuva',65:'chuva forte',71:'neve fraca',73:'neve',75:'neve forte',80:'pancadas de chuva',81:'pancadas de chuva',82:'pancadas fortes',95:'trovoada',96:'trovoada com granizo',99:'trovoada com granizo'};
