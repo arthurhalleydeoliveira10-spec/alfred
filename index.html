@@ -664,7 +664,7 @@ async function mandarAviso(id,titulo,texto,quando){let motivo='rede';
       const x=i%2?await fetch(`https://ntfy.sh/${avisos.canal}?`+new URLSearchParams({title:titulo,sid:id,delay}),{method:'POST',body:texto,signal:c.signal})
         :await fetch('https://ntfy.sh/',{method:'POST',signal:c.signal,body:JSON.stringify({topic:avisos.canal,sequence_id:id,title:titulo,message:texto,delay})});
       if(x.ok)return 'ok';
-      const e=await x.json().catch(()=>({}));motivo=x.status===429?'limite':`${e.code||x.status} ${e.error||''}`.trim();if(x.status===429)i=9}
+      const e=await x.json().catch(()=>({}));motivo=x.status===429?'limite':`${e.code||x.status} ${e.error||''}`.trim();i=9}   // o servidor respondeu e recusou: insistir não adianta
     catch(e){motivo=e.name==='AbortError'?'demorou':'rede'}finally{clearTimeout(t)}
     if(i<2)await new Promise(q=>setTimeout(q,1200))}
   throw new Error(motivo)}
