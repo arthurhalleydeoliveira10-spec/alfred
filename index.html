@@ -184,7 +184,7 @@ padding:calc(env(safe-area-inset-top) + 28px) 24px 24px;overflow-y:auto}
 <section id="cfg">
   <button class="ico" id="cx" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <h2>Ajustes do Alfred</h2>
-  <p style="font-size:14px">Versão 12.4</p>
+  <p style="font-size:14px">Versão 12.5</p>
   <p>Para pensar, o Alfred usa o Gemini, do Google, no plano gratuito. Cole aqui a sua chave:</p>
   <ol><li>Abra <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> e entre com sua conta Google.</li>
   <li>Toque em <b>Create API key</b> (Criar chave) e copie.</li><li>Cole abaixo e toque em Salvar.</li></ol>
@@ -660,14 +660,15 @@ const LIM=3*864e5-6e5;
 /* tempo relativo ("90s") em vez de hora exata: não depende do relógio do celular bater com o do servidor */
 async function mandarAviso(id,titulo,texto,quando){let motivo='rede';
   for(let i=0;i<3;i++){const delay=Math.max(15,Math.round((quando-Date.now())/1000))+'s',c=new AbortController(),t=setTimeout(()=>c.abort(),9000);
-    try{const x=i%2?await fetch(`https://ntfy.sh/${avisos.canal}?`+new URLSearchParams({title:titulo,sid:id,delay}),{method:'POST',body:texto,signal:c.signal})
+    try{if(i===2){await fetch(`https://ntfy.sh/${avisos.canal}?`+new URLSearchParams({title:titulo,sid:id,delay}),{method:'POST',mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer',body:texto,signal:c.signal});return 'talvez'}   // envia mesmo se o iPhone bloquear a leitura da resposta
+      const x=i%2?await fetch(`https://ntfy.sh/${avisos.canal}?`+new URLSearchParams({title:titulo,sid:id,delay}),{method:'POST',body:texto,signal:c.signal})
         :await fetch('https://ntfy.sh/',{method:'POST',signal:c.signal,body:JSON.stringify({topic:avisos.canal,sequence_id:id,title:titulo,message:texto,delay})});
-      if(x.ok){clearTimeout(t);return}
+      if(x.ok)return 'ok';
       const e=await x.json().catch(()=>({}));motivo=x.status===429?'limite':`${e.code||x.status} ${e.error||''}`.trim();if(x.status===429)i=9}
     catch(e){motivo=e.name==='AbortError'?'demorou':'rede'}finally{clearTimeout(t)}
     if(i<2)await new Promise(q=>setTimeout(q,1200))}
   throw new Error(motivo)}
-const PORQUE={rede:'O iPhone não alcançou o ntfy.sh. Troque entre Wi-Fi e 5G e tente de novo.',demorou:'O ntfy.sh demorou demais. Troque entre Wi-Fi e 5G e tente de novo.',limite:'O ntfy.sh limitou esta rede (acontece no 5G, que divide o endereço com muita gente). Tente pelo Wi-Fi.'};
+const PORQUE={rede:'Sem conexão com o ntfy.sh nesta rede. Ligue o Wi-Fi e tente de novo.',demorou:'O ntfy.sh demorou demais. Troque entre Wi-Fi e 5G e tente de novo.',limite:'O ntfy.sh limitou esta rede (acontece no 5G, que divide o endereço com muita gente). Tente pelo Wi-Fi.'};
 function agendarAviso(l){const f=l.quando-Date.now();if(!avisos.on||l.feito||l.ag||f<15000||f>LIM)return;l.ag=1;mandarAviso(l.id,'Alfred',l.texto,l.quando).catch(()=>{l.ag=0}).then(()=>guarda.salvar('lembretes',lembretes))}
 function cancelarAviso(id){const l=lembretes.find(x=>x.id===id);if(l&&l.ag&&!l.feito&&l.quando>Date.now())fetch(`https://ntfy.sh/${avisos.canal}/${id}`,{method:'DELETE'}).catch(()=>{});return 1}
 function pintaAvisos(){$('#avLiga').textContent=avisos.on?'Avisos com o app fechado: ligados':'Avisar também com o app fechado';$('#avPassos').hidden=!avisos.on||avisos.fechado;$('#avCopia').textContent=avisos.canal||''}
@@ -676,7 +677,7 @@ $('#avLiga').onclick=()=>{if(!avisos.on){if(!avisos.canal)avisos.canal='alfred-'
   else if(!avisos.fechado)avisos.fechado=true;else avisos.fechado=false;guarda.salvar('avisos',avisos);pintaAvisos()};
 $('#avCopia').onclick=()=>copiar(avisos.canal,$('#avCopia'));
 $('#avTesta').onclick=async()=>{const b=$('#avTesta');b.disabled=true;b.textContent='Enviando…';
-  try{await mandarAviso('teste','Alfred','Funcionou, senhor. Agora eu aviso mesmo com o app fechado.',Date.now()+20000);b.textContent='Enviado! Feche o app e espere 30 segundos'}
+  try{const como=await mandarAviso('teste','Alfred','Funcionou, senhor. Agora eu aviso mesmo com o app fechado.',Date.now()+20000);b.textContent=como==='ok'?'Enviado! Feche o app e espere 30 segundos':'Enviado, sem confirmação. Feche o app e espere 30 segundos'}
   catch(e){b.textContent='Testar de novo';mostrarAviso(PORQUE[e.message]||'O ntfy.sh recusou o aviso: '+e.message)}
   b.disabled=false};
 
