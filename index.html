@@ -70,6 +70,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:8px
 .cursor{position:fixed;left:0;top:0;width:0;height:0;z-index:30;pointer-events:none}
 .cursor::before{content:"";position:absolute;width:54px;height:54px;margin:-27px;border:2px solid var(--azul);border-radius:50%;transform:scale(var(--p,1));box-shadow:0 0 16px var(--a),inset 0 0 12px var(--a)}
 .cursor i{position:absolute;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff}
+.cursor::after{content:"";position:absolute;width:66px;height:66px;margin:-33px;border-radius:50%;background:conic-gradient(#fff calc(var(--q,0)*360deg),transparent 0);-webkit-mask:radial-gradient(circle,transparent 27px,#000 28px);mask:radial-gradient(circle,transparent 27px,#000 28px)}
 .cursor.fecha::before{background:rgba(154,231,255,.4);border-color:#fff}
 .perto{color:#fff!important;background-color:rgba(154,231,255,.2)}
 </style>
@@ -140,9 +141,11 @@ padding:calc(env(safe-area-inset-top) + 28px) 24px 24px;overflow-y:auto}
 #cfg h2{font-size:30px;font-weight:300;font-stretch:122%;line-height:1.1;margin:0}
 #cfg p,#cfg li{color:var(--mute);margin:0;font-size:15px}#cfg ol{margin:0;padding-left:20px;display:grid;gap:6px}#cfg a{color:var(--azul)}
 #cfg input{background:rgba(91,140,255,.14);color:var(--ink);border:0;border-radius:8px;padding:14px;font:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
+#cfg #cx{position:sticky;top:0;align-self:flex-end;margin-bottom:-58px;flex:none;color:var(--ink);background:rgba(20,35,90,.9);z-index:1}
 #cfg .bt{background:var(--azul);color:#050914;padding:14px;font-weight:650;border-radius:26px}#cfg .sec{background:rgba(157,176,207,.14);padding:13px;border-radius:26px}
 </style>
 <section id="cfg">
+  <button class="ico" id="cx" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <h2>Ajustes do Alfred</h2>
   <p>Para pensar, o Alfred usa o Gemini, do Google, no plano gratuito. Cole aqui a sua chave:</p>
   <ol><li>Abra <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> e entre com sua conta Google.</li>
@@ -153,8 +156,9 @@ padding:calc(env(safe-area-inset-top) + 28px) 24px 24px;overflow-y:auto}
   <input id="cpc" placeholder="Código do PC (opcional)" autocomplete="off" autocapitalize="off" spellcheck="false">
   <p style="font-size:13px">A chave fica guardada só neste celular. Não mande para ninguém.</p>
   <button class="bt" id="cs">Salvar</button>
+  <button class="sec" id="bMira"></button>
+  <button class="sec" id="bParar"></button>
   <button class="sec" id="incl">Mover o 3D ao inclinar o celular</button>
-  <button class="sec" id="cx">Fechar</button>
   <button class="sec" id="cz">Apagar tudo deste aparelho (notas, lembretes, memória, conversa)</button>
 </section>
 
@@ -186,12 +190,12 @@ let medidor=null,amostra=null;   // volume real da voz que está tocando
 const ESTADO3D={ouv:'ouvindo',pen:'pensando',fal:'falando',err:'erro'};
 let antes=performance.now(),lento=0;
 function quadro(agora){requestAnimationFrame(quadro);if(!S||document.hidden)return;const dt=agora-antes,naBola=!document.body.classList.contains('lendo');
-  if(dt<(naBola?15:60))return;antes=agora;
+  if(dt<(maos&&maos.ligada?31:naBola?15:60))return;antes=agora;
   S.estado=ESTADO3D[estado.className.replace('est','').trim()]||'aguardando';
   let v=0;if(falando){if(medidor&&fonteAtual){medidor.getByteTimeDomainData(amostra);let s=0;for(const x of amostra)s+=(x-128)**2;v=Math.min(1,Math.sqrt(s/amostra.length)/26)}
     else v=.3+.45*Math.abs(Math.sin(agora/110)*Math.sin(agora/370))}
   S.voz=v;S.quadro(Math.min(.1,dt/1000));
-  if(naBola&&dt<400){if(dt>30){if(++lento>40){lento=0;S.qualidade(.8)}}else lento=Math.max(0,lento-1)}}
+  if(naBola&&dt<400&&!(maos&&maos.ligada)){if(dt>30){if(++lento>40){lento=0;S.qualidade(.8)}}else lento=Math.max(0,lento-1)}}
 requestAnimationFrame(quadro);
 /* arrastar gira a esfera; tocar nela liga o microfone */
 {let p=null;const b=$('#bola');b.onpointerdown=e=>{p={x:e.clientX,y:e.clientY,n:0};b.setPointerCapture(e.pointerId)};
@@ -411,26 +415,30 @@ const CLICA='button,input,a';let quer=false,jaClicou=false,avisouLuz=false,relG=
 function gesto(t,ms=1400){const g=$('#gesto');g.textContent=t;g.hidden=false;clearTimeout(relG);relG=setTimeout(()=>g.hidden=true,ms)}
 function acharBotao(x,y){const d=document.elementFromPoint(x,y)?.closest?.(CLICA);if(d)return d;let bom=null,d0=26;const raiz=$('#cfg').style.display==='flex'?$('#cfg'):document;
   for(const b of raiz.querySelectorAll(CLICA)){const r=b.getBoundingClientRect();if(!r.width)continue;const k=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));if(k<d0){d0=k;bom=b}}return bom}
-const abaAtual=()=>document.querySelector('.aba.ativa');
-var maos=window.ALFRED3D&&navigator.mediaDevices?ALFRED3D.criarMaos({video:$('#espelho'),tela:$('#maos'),cursores:[$('#c0'),$('#c1')],sempreLeve:true,
+const abaAtual=()=>document.querySelector('.aba.ativa'),cfgAberto=()=>$('#cfg').style.display==='flex',rolavel=()=>cfgAberto()?$('#cfg'):abaAtual();
+const MIRAS=[['calma',.35],['normal',.7],['rápida',1.2]];let mira=guarda.ler('mira',1),pararClica=guarda.ler('pararClica',true);
+function tique(){try{if(!ctxAudio||ctxAudio.state!=='running')return;const t=ctxAudio.currentTime,o=ctxAudio.createOscillator(),v=ctxAudio.createGain();o.frequency.value=1500;v.gain.setValueAtTime(.09,t);v.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(v).connect(ctxAudio.destination);o.start(t);o.stop(t+.06)}catch(e){}}
+var maos=window.ALFRED3D&&navigator.mediaDevices?ALFRED3D.criarMaos({video:$('#espelho'),tela:$('#maos'),cursores:[$('#c0'),$('#c1')],sempreLeve:true,cel:true,
+  ajuste:()=>({ganho:MIRAS[mira][1],parar:pararClica&&!perto[0]?.closest('#camFoto,#camBtn,#navCam,#cs,#cz,[data-n],[data-l],[data-m]')})   // mandar foto e apagar coisas: só com a pinça
+,sobre:i=>perto[i],
   erro:()=>{fecharCam();mostrarAviso('A câmera parou. Toque em Câmera para ligar de novo.')},
-  alvo(x,y,i,p){if(S){S.px=x/innerWidth*2-1;S.py=y/innerHeight*2-1}if(p)return null;const b=acharBotao(x,y);if(b!==perto[i]){perto[i]?.classList.remove('perto');perto[i]=b;b?.classList.add('perto')}
+  alvo(x,y,i,p){if(S){S.px=x/innerWidth*2-1;S.py=y/innerHeight*2-1}if(p)return null;let b=acharBotao(x,y);const ant=perto[i];if(ant?.isConnected&&b!==ant){const r=ant.getBoundingClientRect(),longe=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));if(r.width&&longe<(b?7:30))b=ant}if(b!==perto[i]){perto[i]?.classList.remove('perto');perto[i]=b;b?.classList.add('perto')}
     if(!b)return null;const r=b.getBoundingClientRect();return r.width>130?null:{x:r.left+r.width/2,y:r.top+r.height/2-(b.closest('nav')?12:0)}},
   agarrar(i){preso[i]={u:null}},soltar(i){preso[i]=null},zoom(f){if(S)S.escala=Math.max(.6,Math.min(1.5,S.escala*f))},
-  mover(i,x,y,andou){const p=preso[i];if(!p)return;if(p.u&&andou>=18){if(document.body.classList.contains('lendo'))abaAtual().scrollTop-=(y-p.u[1])*1.6;else if(S)S.girar((x-p.u[0])*1.6,(y-p.u[1])*1.6)}p.u=[x,y]},
-  clicar(x,y){jaClicou=true;$('#gesto').hidden=true;const b=acharBotao(x,y);if(S)S.onda(.7);if(b)b.tagName==='INPUT'?b.focus():b.click();
-    else if(!document.body.classList.contains('lendo')&&S){const n=S.pontoNucleo();if(Math.hypot(x-n.x,y-n.y)<n.r*1.2)$('#mic').click()}},
+  mover(i,x,y,andou){const p=preso[i];if(!p)return;if(p.u&&andou>=18){if(cfgAberto()||document.body.classList.contains('lendo'))rolavel().scrollTop-=(y-p.u[1])*1.6;else if(S)S.girar((x-p.u[0])*1.6,(y-p.u[1])*1.6)}p.u=[x,y]},
+  clicar(x,y,bot){jaClicou=true;$('#gesto').hidden=true;tique();const b=bot?.isConnected?bot:acharBotao(x,y);if(S)S.onda(.7);if(b)b.tagName==='INPUT'?b.focus():b.click();
+    else if(!cfgAberto()&&!document.body.classList.contains('lendo')&&S){const n=S.pontoNucleo();if(Math.hypot(x-n.x,y-n.y)<n.r*1.2)$('#mic').click()}},
   palma(){if(falando){calar();estado.textContent=modoConversa?'Conversando · pode falar':'Disponível';gesto('Parei de falar')}},
-  passar(d){const a=ABAS.indexOf(abaAtual().id),n=(a+d+ABAS.length)%ABAS.length;irPara(ABAS[n])},
-  volume(d){abaAtual().scrollBy({top:-d*160,behavior:'smooth'})},
+  passar(d){if(cfgAberto())return;const a=ABAS.indexOf(abaAtual().id),n=(a+d+ABAS.length)%ABAS.length;irPara(ABAS[n])},
+  volume(d){rolavel().scrollBy({top:-d*160,behavior:'smooth'})},
   escuro(e){if(e&&!avisouLuz){avisouLuz=true;gesto('Pouca luz: acenda uma luz para eu ver sua mão',4000)}},
-  aoVer(n,faz){if(!jaClicou&&quer)gesto(n?'Aponte com o indicador e junte o polegar para clicar':'Mostre a mão para a câmera',900);if(faz>180000){fecharCam();mostrarAviso('Desliguei a câmera: fiquei 3 minutos sem ver sua mão.')}}}):null;
+  aoVer(n,faz){if(!jaClicou&&quer)gesto(n?(pararClica?'Aponte e pare no botão, ou junte o polegar para clicar':'Aponte com o indicador e junte o polegar para clicar'):'Mostre a mão para a câmera',900);if(faz>180000){fecharCam();mostrarAviso('Desliguei a câmera: fiquei 3 minutos sem ver sua mão.')}}}):null;
 function pintaCam(){$('#cam').hidden=!quer;$('#navCam').classList.toggle('ligado',quer)}
 async function abrirCam(){if(quer)return;if(!maos){mostrarAviso('Este navegador não deixa usar a câmera aqui. Abra pelo Safari ou pelo ícone na Tela de Início.');return}
   quer=true;jaClicou=avisouLuz=false;pintaCam();$('#camTxt').textContent='Abrindo';
-  try{if(!await maos.ligar())return;$('#camTxt').textContent='Câmera ligada';if(S){S.escala=.82;S.onda(1.2)}}
+  try{if(!await maos.ligar())return;$('#camTxt').textContent='Câmera ligada';if(S){S.escala=.82;S.qualidade(.75);S.onda(1.2)}}
   catch(e){quer=false;pintaCam();maos.parar();mostrarAviso(e.name==='NotAllowedError'?'A câmera não foi liberada. No iPhone: Ajustes, Apps, Safari, Câmera, Permitir.':'Não consegui ligar o modo câmera ('+(e.name||'erro')+'). Tente de novo.')}}
-function fecharCam(){quer=false;if(maos)maos.parar();perto.forEach(b=>b?.classList.remove('perto'));$('#gesto').hidden=true;if(S)S.escala=1;pintaCam()}
+function fecharCam(){if(quer&&S)S.qualidade(1/.75);quer=false;if(maos)maos.parar();perto.forEach(b=>b?.classList.remove('perto'));$('#gesto').hidden=true;if(S)S.escala=1;pintaCam()}
 $('#navCam').onclick=()=>{liberarVoz();liberarAudio();quer?fecharCam():abrirCam()};$('#camSai').onclick=fecharCam;$('#camFoto').onclick=()=>fotoAoVivo('O que é isso?');
 addEventListener('resize',()=>{if(maos&&maos.ligada)maos.enquadrar()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&quer)fecharCam()});
 $('#foto').onchange=async()=>{const f=$('#foto').files[0];$('#foto').value='';if(!f||ocupado)return;if(!cfg.chave){abrirCfg();return}
@@ -575,6 +583,8 @@ setInterval(checarLembretes,15000);document.addEventListener('visibilitychange',
 /* ajustes */
 function abrirCfg(){$('#ck').value=cfg.chave||'';$('#cn').value=cfg.nome||'';$('#cpc').value=cfg.pc||'';$('#cfg').style.display='flex'}
 $('#aj').onclick=abrirCfg;
+function pintaMira(){$('#bMira').textContent='Mira da mão: '+MIRAS[mira][0];$('#bParar').textContent='Clicar parando o dedo: '+(pararClica?'ligado':'desligado')}pintaMira();
+$('#bMira').onclick=()=>{mira=(mira+1)%3;guarda.salvar('mira',mira);pintaMira()};$('#bParar').onclick=()=>{pararClica=!pararClica;guarda.salvar('pararClica',pararClica);pintaMira()};
 $('#incl').onclick=async()=>{const ok=await inclinar();guarda.salvar('inclinar',!!ok);$('#incl').textContent=ok?'Ligado: incline o celular para ver':'O celular não liberou o sensor de movimento'};
 $('#cx').onclick=()=>{$('#cfg').style.display='none'};
 $('#cs').onclick=()=>{cfg={chave:$('#ck').value.trim(),nome:$('#cn').value.trim()||'senhor',pc:$('#cpc').value.trim()};pintaModo();guarda.salvar('cfg',cfg);
