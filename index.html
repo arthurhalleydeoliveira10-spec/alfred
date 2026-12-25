@@ -258,7 +258,7 @@ const leg=$('#leg'),voce=$('#voce');
 
 /* conversa na tela */
 function bolha(txt,cl){const d=document.createElement('div');d.className='b '+cl;d.textContent=txt;conv.appendChild(d);conv.scrollTop=1e9;return d}
-function mostrarAviso(txt){leg.textContent=txt;const a=$('#aviso');a.textContent=txt;a.style.display='block';setTimeout(()=>a.style.display='none',9000)}
+function mostrarAviso(txt){leg.textContent=txt;const a=$('#aviso');a.textContent=txt;a.style.display='block';clearTimeout(mostrarAviso.t);mostrarAviso.t=setTimeout(()=>a.style.display='none',12000)}
 
 /* voz: a do Claude quando existe; senão, a voz do próprio iPhone (Web Speech) */
 const SS=window.speechSynthesis||null;let vozIOS=null,liberado=false;
