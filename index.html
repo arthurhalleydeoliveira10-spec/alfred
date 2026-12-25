@@ -98,13 +98,16 @@ header{display:flex;align-items:center;justify-content:space-between;padding:8px
 <div id="cam" hidden><span class="luz"></span><span id="camTxt">Câmera ligada</span><button id="camFoto">O que é isso?</button><button id="camSai">Desligar</button></div>
 <div id="gesto" hidden></div><div class="cursor" id="c0" hidden><i></i></div><div class="cursor" id="c1" hidden><i></i></div>
 <main id="inicio" class="aba ativa"><div id="bola"></div>
-  <div class="est" id="estado">Disponível</div><div id="voce"></div><div id="leg">Às ordens, senhor.</div><div id="proxLembrete"></div>
+  <div class="est" id="estado">Disponível</div><div id="voce"></div><div id="leg">Às ordens, senhor.</div><div id="proxLembrete"></div><button class="sec" id="porIphone" hidden></button>
 </main>
 <main id="conversa" class="aba"><p class="titulo">Conversa</p><div class="b al" id="boas">Às ordens, senhor. Toque no microfone e fale, ou escreva abaixo.</div></main>
 <main id="notas" class="aba"><p class="titulo">Notas</p><p class="dica">Diga “anota…” na conversa, ou escreva abaixo.</p><div id="ln" style="display:grid;gap:8px"></div></main>
 <main id="lembretes" class="aba"><p class="titulo">Lembretes</p><p class="dica">Peça na conversa: “me lembra amanhã às 9 de ligar pro dentista”. </p><button id="novoLemb">Novo lembrete</button><button class="sec" id="avLiga"></button>
-  <div id="avPassos" hidden><ol><li>Instale o app grátis <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">ntfy</a> e permita as notificações.</li><li>Nele, toque em + e cole este nome:<button class="sec" id="avCopia"></button></li><li>Volte aqui e teste. O aviso chega em uns 30 segundos.<button class="sec" id="avTesta">Testar aviso</button></li></ol>
-  <p class="dica">O texto dos lembretes passa pelo servidor do ntfy.sh, com esse nome secreto. Não escreva senhas neles nem mostre o nome a ninguém.</p></div><div id="ll" style="display:grid;gap:8px"></div></main>
+  <div id="avPassos" hidden><p class="dica">Faça uma vez só, uns 2 minutos. Depois cada lembrete vai para o app Lembretes do iPhone, que avisa com tudo fechado e até sem internet.</p>
+  <ol><li><a href="shortcuts://create-shortcut">Abra um atalho novo</a> no app Atalhos e dê este nome:<button class="sec" id="avCopia">Alfred Lembrete</button></li>
+  <li>Adicione a ação <b>Obter Datas da Entrada</b> e, no campo dela, escolha <b>Entrada do Atalho</b>.</li>
+  <li>Adicione a ação <b>Adicionar Novo Lembrete</b>. No nome, escolha <b>Entrada do Atalho</b>. Em Alerta, escolha a hora e use <b>Datas</b>.</li>
+  <li>Conclua, volte aqui e teste. O aviso toca em 2 minutos.<button class="sec" id="avTesta">Testar aviso</button></li></ol></div><div id="ll" style="display:grid;gap:8px"></div></main>
 <main id="mais" class="aba"><p class="titulo">Mais</p><div class="lista">
   <button data-ir="tradutor"><b>Tradutor</b><small>Conversa em dois idiomas, falada, e tradução de fotos</small></button>
   <button data-ir="resumo"><b>Resumo do dia</b><small>Tempo, lembretes, agenda e treino em 30 segundos</small></button>
@@ -184,7 +187,7 @@ padding:calc(env(safe-area-inset-top) + 28px) 24px 24px;overflow-y:auto}
 <section id="cfg">
   <button class="ico" id="cx" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <h2>Ajustes do Alfred</h2>
-  <p style="font-size:14px">Versão 12.5</p>
+  <p style="font-size:14px">Versão 12.6</p>
   <p>Para pensar, o Alfred usa o Gemini, do Google, no plano gratuito. Cole aqui a sua chave:</p>
   <ol><li>Abra <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> e entre com sua conta Google.</li>
   <li>Toque em <b>Create API key</b> (Criar chave) e copie.</li><li>Cole abaixo e toque em Salvar.</li></ol>
@@ -359,7 +362,7 @@ Para agir, escreva no FIM da resposta uma ou mais marcas (são executadas e não
 Com BUSCAR ou CLIMA, escreva antes só duas ou três palavras, como "Vou ver.", porque a resposta vem em seguida. Nunca diga que não tem acesso à internet.
 Corrida: ao sugerir treino, use as corridas recentes, aumente devagar (uns dez por cento por semana, com dias leves e de descanso) e, se ele falar em dor, mande parar e procurar um profissional.
 [[APAGAR_NOTA: id]]  [[CANCELAR_LEMBRETE: id]]  [[ESQUECER: id]]
-${cfg.pc?`[[PC: pedido completo em português]]  manda o pedido para o Alfred do computador, que faz e responde. Use para música, WhatsApp, ligações, programas, agenda do Google, sono e passos e o que está na tela do PC. Copie o pedido com as palavras dele e os detalhes que faltam (ex.: [[PC: manda mensagem pra Mãe dizendo que já estou chegando]]). Só quando ELE pedir. Se o computador tiver feito uma pergunta e ele responder "pode" ou "não", mande essa resposta com a marca. Com essa marca, escreva antes só duas ou três palavras, como "Um instante.", porque a resposta de verdade vem do computador.`:`Aqui você ainda não está ligado ao computador (música, WhatsApp, programas). Se ele pedir isso, explique que no PC ele pode dizer "Alfred, conecta o celular de longe" e apontar a câmera para o código.`}
+${cfg.pc&&pcLonge?`[[PC: pedido completo em português]]  manda o pedido para o Alfred do computador, que faz e responde. Use para música, WhatsApp, ligações, programas, agenda do Google, sono e passos e o que está na tela do PC. Copie o pedido com as palavras dele e os detalhes que faltam (ex.: [[PC: manda mensagem pra Mãe dizendo que já estou chegando]]). Só quando ELE pedir. Se o computador tiver feito uma pergunta e ele responder "pode" ou "não", mande essa resposta com a marca. Com essa marca, escreva antes só duas ou três palavras, como "Um instante.", porque a resposta de verdade vem do computador.`:`Comandar o computador daqui (música, WhatsApp, programas) está parado por enquanto: o serviço que levava os pedidos mudou as regras. Se ele pedir isso, diga com simplicidade que por enquanto só dá no próprio computador.`}
 Só diga que anotou, lembrou ou agendou se colocar a marca.`}
 
 function executarMarcas(txt){
@@ -367,11 +370,11 @@ function executarMarcas(txt){
   txt.replace(/\[\[\s*([A-Z_]+)\s*:\s*([^\]]*?)\s*\]\]/g,(_,acao,arg)=>{
     if(acao==='ANOTAR'&&arg){notas.unshift({id:novoId(),texto:arg.slice(0,500),t:Date.now()});feito.push('nota')}
     else if(acao==='LEMBRETE'){const [q,...r]=arg.split('|');const t=new Date(q.trim()).getTime();const o=r.join('|').trim();
-      if(t&&o){const nl={id:novoId(),texto:o.slice(0,200),quando:t,feito:false};lembretes.push(nl);agendarAviso(nl);lembretes.sort((a,b)=>a.quando-b.quando);feito.push('lembrete')}}
+      if(t&&o){const nl={id:novoId(),texto:o.slice(0,200),quando:t,feito:false};lembretes.push(nl);lembretes.sort((a,b)=>a.quando-b.quando);feito.push('lembrete')}}
     else if(acao==='LEMBRAR'&&arg){memoria.push({id:novoId(),fato:arg.slice(0,300),t:Date.now()});levarAoPC(arg.slice(0,300));feito.push('memoria')}
     else if(acao==='APAGAR_NOTA')notas=notas.filter(n=>n.id!==arg);
     else if(acao==='TREINO'){const [d,k,t,...o]=arg.split('|').map(x=>x.trim());if(novoTreino(d,k,t,o.join(' ')))feito.push('treino')}
-    else if(acao==='CANCELAR_LEMBRETE'&&cancelarAviso(arg)!==0)lembretes=lembretes.filter(l=>l.id!==arg);
+    else if(acao==='CANCELAR_LEMBRETE')lembretes=lembretes.filter(l=>l.id!==arg);
     else if(acao==='ESQUECER')memoria=memoria.filter(m=>m.id!==arg);
     return '';
   });
@@ -379,7 +382,7 @@ function executarMarcas(txt){
   return txt.replace(/\[\[[^\]]*\]\]/g,'').trim();
 }
 function salvarTudo(){setTimeout(()=>{try{pintaSemana()}catch(e){}},0);guarda.salvar('notas',notas.slice(0,300));guarda.salvar('lembretes',lembretes.slice(-300));guarda.salvar('memoria',memoria.slice(-200));
-  guarda.salvar('conversa',historico.slice(-60));pintaNotas();pintaLembretes();pintaMemoria()}
+  guarda.salvar('conversa',historico.slice(-60));pintaNotas();pintaLembretes();pintaMemoria();pintaFalta()}
 
 /* cérebro: Gemini em fluxo (a resposta chega aos pedaços e a 1ª frase já vai sendo falada) */
 const MODELOS=['gemini-3.5-flash-lite','gemini-flash-lite-latest','gemini-flash-latest'];
@@ -437,15 +440,18 @@ let fontePC=null;const esperaPC={};
 function abrirFontePC(){if(fontePC||!cfg.pc)return;try{fontePC=new EventSource(`https://ntfy.sh/${pcCanal()}-r/sse`);
   fontePC.onmessage=ev=>{try{const d=JSON.parse(JSON.parse(ev.data).message);if(esperaPC[d.id]){esperaPC[d.id](d.resposta);delete esperaPC[d.id]}}catch(e){}};
   fontePC.onerror=()=>{}}catch(e){}}
-async function pedirAoPC(texto){abrirFontePC();const id=novoId();
+/* parado: o ntfy.sh não aceita mais envios vindos de páginas da web (desde 16/12/2026). Precisa de outro caminho com o PC. */
+const pcLonge=false;
+async function pedirAoPC(texto){if(!pcLonge)return null;abrirFontePC();const id=novoId();
   const r=new Promise(res=>{esperaPC[id]=res;setTimeout(()=>{if(esperaPC[id]){delete esperaPC[id];res(null)}},35000)});
   await new Promise(x=>setTimeout(x,fontePC&&fontePC.readyState===1?0:900));
   await fetch(`https://ntfy.sh/${pcCanal()}`,{method:'POST',body:JSON.stringify({id,pin:pcPin(),texto})});
   return r}
+const PC_PARADO='O comando à distância está parado, senhor. O serviço que levava os pedidos até o PC mudou as regras. Por enquanto, só dá no próprio computador.';
 async function enviarPC(txt){
   calar();ocupado=true;estado.textContent='Pensando';bolha(txt,'eu');const w=bolha('Mandando para o PC…','al');voce.textContent=txt;leg.textContent='Mandando para o PC…';
   let resp;try{resp=await pedirAoPC(txt)}catch(e){resp=null}
-  resp=resp||'O PC não respondeu, senhor. Ele está ligado, com o Alfred aberto e com internet?';
+  resp=resp||PC_PARADO;
   w.textContent='🖥 '+resp;leg.textContent=resp;ocupado=false;explodir(.6);
   historico.push({quem:'eu',texto:txt,t:Date.now()},{quem:'al',texto:resp,t:Date.now()});salvarTudo();
   await falar(resp);if(!ocupado&&!falando)estado.textContent=modoConversa?'Conversando · pode falar':'Disponível';
@@ -520,7 +526,7 @@ async function enviar(txt){
     const m=limpo.slice(falado).match(/^\s*(.{8,}?[.!?…])(\s|$)/s);   // 1ª frase completa: já começa a falar
     if(m){falarTrecho(m[1]);falado+=m[0].length;primeiraFeita=true}};
   try{const bruto=await pensar(txt,aoPedaco);
-    paraPC=[...bruto.matchAll(/\[\[\s*(PC|BUSCAR|CLIMA)\s*:\s*([^\]]+?)\s*\]\]/g)].filter(m=>m[1]!=='PC'||cfg.pc).map(m=>[m[1],m[2]]).slice(0,3);
+    paraPC=[...bruto.matchAll(/\[\[\s*(PC|BUSCAR|CLIMA)\s*:\s*([^\]]+?)\s*\]\]/g)].filter(m=>m[1]!=='PC'||cfg.pc&&pcLonge).map(m=>[m[1],m[2]]).slice(0,3);
     resp=executarMarcas(bruto)||(paraPC.length?'Um instante.':'Feito.')}
   catch(e){const m=e.message;falado=0;primeiraFeita=false;
     resp=m==='chave'?'Minha chave do Gemini não funcionou. Toque em Ajustes e cole a chave de novo.':
@@ -535,7 +541,7 @@ async function enviar(txt){
     for(const [tipo,pedido] of paraPC){   // o PC executa e a resposta dele entra na conversa
       ocupado=true;estado.textContent='Pensando';const doPC=tipo==='PC';leg.textContent=doPC?'Falando com o computador…':'Procurando…';const b=bolha('…','al');
       let r=null;try{r=doPC?await pedirAoPC(pedido):tipo==='CLIMA'?await responderClima(pedido,txt):await pesquisar(pedido,txt)}catch(e){}
-      ocupado=false;r=r||(doPC?'O computador não respondeu. Ele está ligado, com o Alfred aberto?':'Não consegui pesquisar isso agora. Tente de novo daqui a pouco.');
+      ocupado=false;r=r||(doPC?PC_PARADO:'Não consegui pesquisar isso agora. Tente de novo daqui a pouco.');
       b.textContent=(doPC?'🖥 ':'')+r;leg.textContent=r;historico.push({quem:'al',texto:(doPC?'(computador) ':'')+r.slice(0,1200),t:Date.now()});salvarTudo();explodir(.6);
       if(meuId!==falandoId)break;falarTrecho(r)}
     await falaTerminou()}
@@ -609,11 +615,12 @@ mic.onclick=()=>{
 /* listas */
 function listar(el,itens,render){el.innerHTML=itens.length?itens.map(render).join(''):'<p class="vazio">Nada por aqui ainda.</p>'}
 function pintaNotas(){listar($('#ln'),notas,n=>`<div class="item"><p>${esc(n.texto)}<small>${esc(hora(n.t))}</small></p><button data-n="${esc(n.id)}">Apagar</button></div>`)}
-function pintaLembretes(){listar($('#ll'),lembretes,l=>`<div class="item${l.feito?' feito':''}"><p>${esc(l.texto)}<small>${esc(hora(l.quando))}</small></p><button data-l="${esc(l.id)}">${l.feito?'Apagar':'Cancelar'}</button></div>`)}
+function pintaLembretes(){listar($('#ll'),lembretes,l=>`<div class="item${l.feito?' feito':''}"><p>${esc(l.texto)}<small>${esc(hora(l.quando))}</small></p>${avisos.on&&!l.feito&&l.quando>Date.now()?`<button data-i="${esc(l.id)}">${l.ios?'No iPhone':'Pôr no iPhone'}</button>`:''}<button data-l="${esc(l.id)}">${l.feito?'Apagar':'Cancelar'}</button></div>`)}
 function pintaMemoria(){listar($('#lm'),memoria,m=>`<div class="item"><p>${esc(m.fato)}</p><button data-m="${esc(m.id)}">Esquecer</button></div>`)}
 document.body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.i&&b.id!=='porIphone'){porNoIphone(b.dataset.i);return}
   if(b.dataset.n)notas=notas.filter(x=>x.id!==b.dataset.n);
-  else if(b.dataset.l&&cancelarAviso(b.dataset.l)!==0)lembretes=lembretes.filter(x=>x.id!==b.dataset.l);
+  else if(b.dataset.l&&((lembretes.find(l=>l.id===b.dataset.l)||{}).ios&&!lembretes.find(l=>l.id===b.dataset.l).feito&&mostrarAviso('Apague também no app Lembretes do iPhone, senão ele ainda avisa.'),1))lembretes=lembretes.filter(x=>x.id!==b.dataset.l);
   else if(b.dataset.t){treinos=treinos.filter(x=>x.id!==b.dataset.t);salvarTreinos();return}
   else if(b.dataset.g){gestos=gestos.filter(x=>x.id!==b.dataset.g);salvarGestos();return}
   else if(b.dataset.ir){irPara(b.dataset.ir);return}
@@ -627,7 +634,7 @@ function checarLembretes(){const agora=Date.now();let mudou=false;
   for(const l of lembretes){if(!l.feito&&l.quando<=agora){mostrarAviso('Lembrete: '+l.texto);bolha((cfg.nome||'Senhor')+', '+l.texto+'.','al');
     falar((cfg.nome||'Senhor')+', '+l.texto+'.');l.feito=true;mudou=true}}
   if(mudou)salvarTudo()}
-setInterval(checarLembretes,15000);setInterval(()=>lembretes.forEach(agendarAviso),60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checarLembretes()});
+setInterval(checarLembretes,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checarLembretes()});
 
 /* ajustes */
 function abrirCfg(){$('#ck').value=cfg.chave||'';$('#cn').value=cfg.nome||'';$('#cpc').value=cfg.pc||'';$('#cfg').style.display='flex'}
@@ -640,7 +647,7 @@ $('#cs').onclick=()=>{cfg={chave:$('#ck').value.trim(),nome:$('#cn').value.trim(
   $('#cfg').style.display='none';stt.textContent=cfg.chave?'Pronto':'Falta a chave do Gemini';
   if(cfg.chave){leg.textContent=`Pronto, ${cfg.nome}. Às suas ordens.`}};
 $('#cz').onclick=()=>{if(!$('#cz').dataset.ok){$('#cz').dataset.ok='1';$('#cz').textContent='Toque de novo para confirmar (não dá para desfazer)';return}
-  lembretes.forEach(l=>cancelarAviso(l.id));notas=[];lembretes=[];memoria=[];historico=[];treinos=[];gestos=[];salvarTreinos();salvarGestos();salvarTudo();conv.querySelectorAll('.b:not(#boas),.dica').forEach(x=>x.remove());
+  notas=[];lembretes=[];memoria=[];historico=[];treinos=[];gestos=[];salvarTreinos();salvarGestos();salvarTudo();conv.querySelectorAll('.b:not(#boas),.dica').forEach(x=>x.remove());
   $('#cz').dataset.ok='';$('#cz').textContent='Apagado.'};
 
 /* ================= 12.3: avisos com o app fechado, pesquisa, clima, resumo, tradutor, treinos, gestos e memória única ================= */
@@ -654,32 +661,20 @@ async function gerar(texto,{sistema='',max=500,temp=.6,modelos=MODELOS,tools,ms=
   return null}
 const semMarcas=t=>t&&t.replace(/\[\[[^\]]*\]\]/g,'').trim();
 
-/* --- avisos com o app fechado (ntfy, até 3 dias à frente; ao abrir o app ele agenda os próximos) --- */
-let avisos=guarda.ler('avisos',{on:false,canal:''});
-const LIM=3*864e5-6e5;
-/* tempo relativo ("90s") em vez de hora exata: não depende do relógio do celular bater com o do servidor */
-async function mandarAviso(id,titulo,texto,quando){let motivo='rede';
-  for(let i=0;i<3;i++){const delay=Math.max(15,Math.round((quando-Date.now())/1000))+'s',c=new AbortController(),t=setTimeout(()=>c.abort(),9000);
-    try{if(i===2){await fetch(`https://ntfy.sh/${avisos.canal}?`+new URLSearchParams({title:titulo,sid:id,delay}),{method:'POST',mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer',body:texto,signal:c.signal});return 'talvez'}   // envia mesmo se o iPhone bloquear a leitura da resposta
-      const x=i%2?await fetch(`https://ntfy.sh/${avisos.canal}?`+new URLSearchParams({title:titulo,sid:id,delay}),{method:'POST',body:texto,signal:c.signal})
-        :await fetch('https://ntfy.sh/',{method:'POST',signal:c.signal,body:JSON.stringify({topic:avisos.canal,sequence_id:id,title:titulo,message:texto,delay})});
-      if(x.ok)return 'ok';
-      const e=await x.json().catch(()=>({}));motivo=x.status===429?'limite':`${e.code||x.status} ${e.error||''}`.trim();i=9}   // o servidor respondeu e recusou: insistir não adianta
-    catch(e){motivo=e.name==='AbortError'?'demorou':'rede'}finally{clearTimeout(t)}
-    if(i<2)await new Promise(q=>setTimeout(q,1200))}
-  throw new Error(motivo)}
-const PORQUE={rede:'Sem conexão com o ntfy.sh nesta rede. Ligue o Wi-Fi e tente de novo.',demorou:'O ntfy.sh demorou demais. Troque entre Wi-Fi e 5G e tente de novo.',limite:'O ntfy.sh limitou esta rede (acontece no 5G, que divide o endereço com muita gente). Tente pelo Wi-Fi.'};
-function agendarAviso(l){const f=l.quando-Date.now();if(!avisos.on||l.feito||l.ag||f<15000||f>LIM)return;l.ag=1;mandarAviso(l.id,'Alfred',l.texto,l.quando).catch(()=>{l.ag=0}).then(()=>guarda.salvar('lembretes',lembretes))}
-function cancelarAviso(id){const l=lembretes.find(x=>x.id===id);if(l&&l.ag&&!l.feito&&l.quando>Date.now())fetch(`https://ntfy.sh/${avisos.canal}/${id}`,{method:'DELETE'}).catch(()=>{});return 1}
-function pintaAvisos(){$('#avLiga').textContent=avisos.on?'Avisos com o app fechado: ligados':'Avisar também com o app fechado';$('#avPassos').hidden=!avisos.on||avisos.fechado;$('#avCopia').textContent=avisos.canal||''}
+/* --- avisos com o app fechado: o lembrete vai para o app Lembretes do iPhone por um atalho.
+   (O ntfy.sh deixou de aceitar envios de páginas da web em 16/12/2026, então não serve mais para isto.) --- */
+let avisos=guarda.ler('avisosIphone',{on:false,aberto:false});
+const dataBR=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return `${z(d.getDate())}/${z(d.getMonth()+1)}/${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}`};
+const linkLembrete=(texto,quando)=>'shortcuts://run-shortcut?name='+encodeURIComponent('Alfred Lembrete')+'&input=text&text='+encodeURIComponent(`${dataBR(quando)} ${texto}`);
+const abrirAtalho=u=>{window.__atalho=u;const a=document.createElement('a');a.href=u;a.click()};
+function porNoIphone(id){const l=lembretes.find(x=>x.id===id);if(!l)return;abrirAtalho(linkLembrete(l.texto,l.quando));l.ios=1;salvarTudo();pintaFalta()}
+function pintaFalta(){const l=avisos.on&&lembretes.filter(x=>!x.feito&&!x.ios&&x.quando>Date.now()+6e4).sort((a,b)=>a.quando-b.quando)[0],b=$('#porIphone');b.hidden=!l;if(l){b.dataset.i=l.id;b.textContent='Pôr no iPhone: '+(l.texto.length>28?l.texto.slice(0,27)+'…':l.texto)}}
+$('#porIphone').onclick=e=>porNoIphone(e.currentTarget.dataset.i);
+function pintaAvisos(){$('#avLiga').textContent=avisos.on?'Avisos pelo app Lembretes: ligados':'Avisar também com o app fechado';$('#avPassos').hidden=!avisos.aberto;pintaFalta()}
 async function copiar(t,b){try{await navigator.clipboard.writeText(t);const a=b.textContent;b.textContent='Copiado';setTimeout(()=>b.textContent=a,1500)}catch(e){mostrarAviso(t)}}
-$('#avLiga').onclick=()=>{if(!avisos.on){if(!avisos.canal)avisos.canal='alfred-'+[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(36).padStart(2,'0')).join('');avisos.on=true;avisos.fechado=false;lembretes.forEach(agendarAviso);agendarResumo()}
-  else if(!avisos.fechado)avisos.fechado=true;else avisos.fechado=false;guarda.salvar('avisos',avisos);pintaAvisos()};
-$('#avCopia').onclick=()=>copiar(avisos.canal,$('#avCopia'));
-$('#avTesta').onclick=async()=>{const b=$('#avTesta');b.disabled=true;b.textContent='Enviando…';
-  try{const como=await mandarAviso('teste','Alfred','Funcionou, senhor. Agora eu aviso mesmo com o app fechado.',Date.now()+20000);b.textContent=como==='ok'?'Enviado! Feche o app e espere 30 segundos':'Enviado, sem confirmação. Feche o app e espere 30 segundos'}
-  catch(e){b.textContent='Testar de novo';mostrarAviso(PORQUE[e.message]||'O ntfy.sh recusou o aviso: '+e.message)}
-  b.disabled=false};
+$('#avLiga').onclick=()=>{avisos.aberto=!avisos.aberto;if(avisos.aberto)avisos.on=true;guarda.salvar('avisosIphone',avisos);pintaAvisos();pintaLembretes()};
+$('#avCopia').onclick=()=>copiar('Alfred Lembrete',$('#avCopia'));
+$('#avTesta').onclick=()=>abrirAtalho(linkLembrete('Funcionou, senhor',Math.ceil(Date.now()/6e4)*6e4+6e4));
 
 /* --- clima (Open-Meteo, grátis e sem chave) --- */
 const CEU={0:'céu limpo',1:'quase limpo',2:'parcialmente nublado',3:'nublado',45:'neblina',48:'neblina',51:'garoa',53:'garoa',55:'garoa forte',61:'chuva fraca',63:'chuva',65:'chuva forte',71:'neve fraca',73:'neve',75:'neve forte',80:'pancadas de chuva',81:'pancadas de chuva',82:'pancadas fortes',95:'trovoada',96:'trovoada com granizo',99:'trovoada com granizo'};
@@ -721,10 +716,8 @@ async function resumoDoDia(frase){if(ocupado)return;if(!cfg.chave){abrirCfg();re
   const r=semMarcas(await gerar(`Agora são ${d.toLocaleString('pt-BR',{dateStyle:'full',timeStyle:'short'})}.\n${dados}\nFaça o resumo do dia dele, falado, em até cinco frases: cumprimente conforme a hora, diga o tempo e o que isso muda, e o que ele tem hoje. Não invente nada e não cite o que não foi consultado.`,{sistema:instrucoes(),max:700}))||`${c||''} Lembretes de hoje: ${lem}.`.trim();
   resumo.feito=hojeId();guarda.salvar('resumo',resumo);pintaSemana();w.textContent=r;leg.textContent=r;ocupado=false;explodir();historico.push({quem:'eu',texto:frase||'Resumo do dia',t:Date.now()},{quem:'al',texto:r,t:Date.now()});salvarTudo();
   await falar(r);if(!ocupado&&!falando)estado.textContent=modoConversa?'Conversando · pode falar':'Disponível';if(modoConversa)setTimeout(ouvirConversa,250)}
-function agendarResumo(){if(!avisos.on||!resumo.hora)return;const [h,m]=resumo.hora.split(':');for(let i=0;i<3;i++){const d=new Date();d.setDate(d.getDate()+i);d.setHours(+h,+m,0,0);const f=d-Date.now();if(f>15000&&f<LIM)mandarAviso('resumo-'+d.toLocaleDateString('sv'),'Alfred','Seu resumo do dia está pronto. Abra o Alfred e toque na esfera.',d.getTime()).catch(()=>{})}}
-function desmarcarResumo(){for(let i=0;i<3;i++){const d=new Date();d.setDate(d.getDate()+i);fetch(`https://ntfy.sh/${avisos.canal}/resumo-${d.toLocaleDateString('sv')}`,{method:'DELETE'}).catch(()=>{})}}
-function pintaResumo(){$('#resHora').value=resumo.hora;$('#resTxt').textContent=!resumo.hora?'Escolha um horário e, a partir dele, o primeiro toque na esfera conta o resumo.':avisos.on?'O iPhone avisa nesse horário. Ao abrir, toque na esfera para ouvir. Se passar três dias sem abrir o app, os avisos param até a próxima vez.':'A partir desse horário, o primeiro toque na esfera conta o resumo. Para o iPhone avisar também, ligue os avisos em Lembretes.'}
-$('#resHora').onchange=()=>{if(avisos.on&&resumo.hora)desmarcarResumo();resumo.hora=$('#resHora').value;guarda.salvar('resumo',resumo);pintaResumo();if(resumo.hora)setTimeout(agendarResumo,1500)};
+function pintaResumo(){$('#resHora').value=resumo.hora;$('#resTxt').textContent=resumo.hora?'A partir desse horário, o primeiro toque na esfera conta o resumo.':'Escolha um horário e, a partir dele, o primeiro toque na esfera conta o resumo.'}
+$('#resHora').onchange=()=>{resumo.hora=$('#resHora').value;guarda.salvar('resumo',resumo);pintaResumo();pintaSemana()};
 $('#resJa').onclick=()=>resumoDoDia();
 
 /* --- tradutor --- */
@@ -794,7 +787,7 @@ function levarAoPC(f){if(!cfg.pc)return;paraLevar.push(f);guarda.salvar('paraLev
 async function levarTudo(){if(levando||!cfg.pc||!paraLevar.length)return;levando=true;try{while(paraLevar.length){const r=await pedirAoPC('Lembra disto sobre mim, na sua memória: '+paraLevar[0]);if(!r)break;paraLevar.shift();guarda.salvar('paraLevar',paraLevar)}}catch(e){}levando=false}
 $('#memPC').onclick=async()=>{const b=$('#memPC'),fim=t=>{b.textContent=t;b.disabled=false;setTimeout(()=>b.textContent='Juntar com a memória do computador',6000)};
   if(!cfg.pc)return fim('Primeiro conecte o PC em Ajustes');b.disabled=true;b.textContent='Conversando com o computador…';
-  const r=await pedirAoPC('Liste tudo o que você tem guardado na memória sobre mim, um fato por frase, sem comentários.').catch(()=>null);if(!r)return fim('O computador não respondeu. Ele está ligado?');
+  const r=await pedirAoPC('Liste tudo o que você tem guardado na memória sobre mim, um fato por frase, sem comentários.').catch(()=>null);if(!r)return fim('Parado por enquanto: sem ligação com o computador');
   const j=await gerar(`Texto: """${r}"""\nExtraia os fatos duradouros sobre o usuário. Não inclua saúde, dinheiro, senhas, endereços nem intrigas com outras pessoas. Já guardados aqui: ${memoria.map(m=>m.fato).join('; ')||'nenhum'}. Devolva só um array JSON com os fatos NOVOS, curtos e em terceira pessoa (ou []).`,{temp:0});
   let n=0;try{for(const f of JSON.parse(j.match(/\[[\s\S]*\]/)[0]))if(typeof f==='string'&&f.trim()){memoria.push({id:novoId(),fato:f.slice(0,300),t:Date.now()});n++}}catch(e){return fim('Não entendi a resposta do computador. Tente de novo')}
   const envio=guarda.ler('levados',[]);for(const m of memoria.slice(0,memoria.length-n))if(!envio.includes(m.id)){envio.push(m.id);paraLevar.push(m.fato)}guarda.salvar('levados',envio);guarda.salvar('paraLevar',paraLevar);salvarTudo();levarTudo();
@@ -805,8 +798,8 @@ const ENDERECO='webapp://'+location.host+location.pathname.replace('index.html',
 let ouvirAoAbrir=guarda.ler('ouvirAoAbrir',false);const pintaOuvir=()=>$('#atOuvir').textContent='Ouvir assim que abrir: '+(ouvirAoAbrir?'ligado':'desligado');pintaOuvir();
 $('#atOuvir').onclick=()=>{ouvirAoAbrir=!ouvirAoAbrir;guarda.salvar('ouvirAoAbrir',ouvirAoAbrir);pintaOuvir()};
 function tentarOuvir(){if(!ouvirAoAbrir||!Rec||!cfg.chave||modoConversa||falando||ocupado||modoApp==='silencioso'||resumoPendente())return;modoConversa=true;vazios=0;pintaMic();ouvirConversa()}
-function aoAbrir(){lembretes.forEach(agendarAviso);agendarResumo();setTimeout(levarTudo,6000);pintaSemana();setTimeout(tentarOuvir,700)}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){lembretes.forEach(agendarAviso);agendarResumo();pintaSemana();setTimeout(tentarOuvir,500)}});
+function aoAbrir(){setTimeout(levarTudo,6000);pintaSemana();setTimeout(tentarOuvir,700)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){pintaSemana();setTimeout(tentarOuvir,500)}});
 
 /* início */
 if(historico.length){const sep=document.createElement('p');sep.className='dica';sep.textContent='Conversas anteriores';conv.insertBefore(sep,$('#boas'));
