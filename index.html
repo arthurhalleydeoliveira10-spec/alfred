@@ -1374,7 +1374,8 @@ ACOES.imagemSemana=async b=>{const ds=daSemana().filter(d=>d<=dia()),km=kmSemana
 const curtoKg=v=>v>=1e4?dec(Math.round(v/100)/10)+' t':dec(v)+' kg';
 
 /* ========== só no aplicativo da Tela de Início: Gemini, tradutor, tempo, lembretes do iPhone, controle com a mão ========== */
-const VERSAO='13.0', GUARDA=SOLO.LS;
+const VERSAO='13.1', GUARDA=SOLO.LS;
+SOLO.vozes=Object.fromEntries(IDS.map(id=>[TIME[id].voz.claude,TIME[id].voz]));
 
 /* como o Alfred chama a pessoa: vem do aplicativo antigo */
 const BASE_A={jeito:TIME.alfred.jeito,ola:TIME.alfred.ola,aviso:TIME.alfred.aviso};
