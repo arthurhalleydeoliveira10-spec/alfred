@@ -113,6 +113,7 @@ html:not(.ja) #casa.ativa #anel{animation-delay:1.6s}html:not(.ja) #casa.ativa .
 /* quem está na tela: nome e trabalho à esquerda, o que importa agora à direita; o alvo em volta marca a área da esfera */
 #ficha{display:flex;justify-content:space-between;gap:14px;flex:none;padding:8px 2px 0;text-shadow:0 0 10px var(--k2),0 0 3px var(--k2)}#ficha div{flex:none;display:flex;flex-direction:column;text-align:left}#ficha div+div{flex:1;text-align:right;align-items:flex-end}#ficha b{font-size:27px;line-height:1.1;font-weight:250;font-stretch:125%}#ficha #fValor{font-size:22px;line-height:1.25;color:var(--claro);font-weight:300;font-stretch:108%;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ficha #fValor.longo{font-size:17px;line-height:1.6;font-weight:450;font-stretch:100%}#ficha span{font-size:14px;line-height:1.35;color:var(--mute)}
 #bola{--m:linear-gradient(var(--claro),var(--claro));margin:2px 0;background:var(--m) 0 0/20px 1.5px,var(--m) 0 0/1.5px 20px,var(--m) 100% 0/20px 1.5px,var(--m) 100% 0/1.5px 20px,var(--m) 0 100%/20px 1.5px,var(--m) 0 100%/1.5px 20px,var(--m) 100% 100%/20px 1.5px,var(--m) 100% 100%/1.5px 20px;background-repeat:no-repeat}
+.sem3d #bola{position:relative}.sem3d #bola::before{content:"";position:absolute;inset:4%;background:url(bola-alfred.webp) center/contain no-repeat}[data-ag=ultron] .sem3d #bola::before{background-image:url(bola-ultron.webp)}[data-ag=atlas] .sem3d #bola::before{background-image:url(bola-atlas.webp)}[data-ag=hares] .sem3d #bola::before{background-image:url(bola-hares.webp)}.sem3d #nucleo{background:url(bola-alfred.webp) center/88% no-repeat}
 .ditando #ficha{display:none}.ditando #bola{background:none}
 #inicio{text-align:center;padding-top:0;padding-bottom:4px;gap:6px;overflow:hidden;touch-action:pan-y}#inicio *{touch-action:pan-y}#bola{flex:1 1 auto;min-height:130px;touch-action:none}
 .est{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:var(--mute)}
@@ -386,6 +387,7 @@ function pintaEstado(){
 
 /* ---------- cena 3D: a esfera do Alfred, que muda de corpo conforme o agente. Sem placa de vídeo, o resto funciona igual ---------- */
 let S=null; try{S=window.ALFRED3D&&ALFRED3D.criarSala($('#sala'),true)}catch(e){}
+if(!S)corpo.classList.add('sem3d');   // sem 3D, a foto de cada esfera ocupa o lugar dela
 /* Alfred é plasma, Ultron é cristal, Atlas é globo e Hares é fogo; os anéis também se inclinam do jeito de cada um [x,z] */
 const CORPOS={alfred:{aneis:[[.32,.12],[1.02,.38],[.46,-.5]]},ultron:{cristal:1,aneis:[[.1,.08],[1.42,.62],[1.42,-.62]]},atlas:{globo:1,aneis:[[.4,.34],[.4,.34],[.4,.34]]},hares:{fogo:1,aneis:[[1.05,-.5],[1.17,-.36],[1.3,-.22]]}};
 let alvoCena=null, alvoCorpo=CORPOS.alfred, ciclo=-1, antes=performance.now(), lento=0, alvoEscala=1, medido=-1e9, trocouEm=0;
@@ -1136,8 +1138,9 @@ function pintaCasa(){const h=dia(),p=proximos()[0],env=paraEnviar(),tr=temTreino
 /* o mostrador: 24 horas, meio-dia em cima, um tracinho a cada 15 minutos. O que já passou fica aceso, e o que tem hora marcada vira um losango */
 const anguloDe=h=>(h*15+180)%360, tracinho=(r1,r2,g)=>`M${ponto(r1,g)}L${ponto(r2,g)}`;
 function pintaHoras(){const h=dia(),d=new Date(),agora=d.getHours()+d.getMinutes()/60,foi=[],vem=[];for(let i=0;i<96;i++)(i/4<=agora?foi:vem).push(tracinho(i%24?i%4?97:95:92.5,100,anguloDe(i/4)));
+  const rot=(H,x,y)=>Math.abs((agora-H+36)%24-12)<.45?'':`<text x="${x}" y="${y}">${H}h</text>`;   // o ponteiro passa por cima do nome da hora: nessa meia hora ele fica no lugar
   const itens=[...lembretes.filter(l=>!l.feito&&diaLocal(l.quando)===h).map(l=>l.quando),...(eventos||[]).filter(e=>!e.inteiro&&diaLocal(e.t)===h).map(e=>e.t)].slice(0,12).map(t=>{const x=new Date(t),g=anguloDe(x.getHours()+x.getMinutes()/60);return`<path class="item" d="M0 -4.6L3.600 0L0 4.6L-3.600 0Z" transform="translate(${ponto(98,g)}) rotate(${g})"/>`}).join(''),g=anguloDe(agora);
-  poeHtml($('#horas'),`<path class="fino" d="M${ponto(76.5,0)}A76.5 76.5 0 1 1 ${ponto(76.5,359.9)}"/><path class="vem" d="${vem.join('')}"/><path class="foi" d="${foi.join('')}"/><path class="agora" d="${tracinho(89.5,105,g)}"/>${itens}<text y="-104.5">12h</text><text x="109.5" y="2.700">18h</text><text y="110.5">0h</text><text x="-109" y="2.700">6h</text>`)}
+  poeHtml($('#horas'),`<path class="fino" d="M${ponto(76.5,0)}A76.5 76.5 0 1 1 ${ponto(76.5,359.9)}"/><path class="vem" d="${vem.join('')}"/><path class="foi" d="${foi.join('')}"/><path class="agora" d="${tracinho(89.5,105,g)}"/>${itens}${rot(12,0,-104.5)}${rot(18,109.5,2.7)}${rot(0,0,110.5)}${rot(6,-109,2.7)}`)}
 /* o topo da tela de cada agente repete o que o canto dele mostra no Início */
 const PAPEL={alfred:'Conversa e pesquisa',ultron:'Cuida dos investimentos',atlas:'Cuida das mensagens',hares:'Cuida do treino'};
 function pintaFicha(){const v=$('#g-'+eu).textContent,el=$('#fValor');for(const [id,x] of [['fNome',nomeDe(eu)],['fPapel',PAPEL[eu]],['fValor',v],['fRot',$('#c-'+eu).textContent]])if($('#'+id).textContent!==x)$('#'+id).textContent=x;el.classList.toggle('longo',v.length>18)}
